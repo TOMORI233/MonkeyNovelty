@@ -1,10 +1,10 @@
 ccc;
 
-RAWDATAPATHs = dir("..\MAT Data\pre\single\**\*Active\**\Prediction Data_*.mat");
+RAWDATAPATHs = dir("..\MAT Data\pre (granger)\single\**\*Active\**\Prediction Data_*.mat");
 MATNAMEs = {RAWDATAPATHs.name}';
 AREAs = cellfun(@(x) x(strfind(x, '_') + 1:end - 4), MATNAMEs, "UniformOutput", false);
 RAWDATAPATHs = arrayfun(@(x) string(fullfile(x.folder, x.name)), RAWDATAPATHs);
-SAVEPATHs = arrayfun(@(x) fileparts(strrep(x, '\pre\', '\cwt result\StartPush\')), RAWDATAPATHs);
+SAVEPATHs = arrayfun(@(x) fileparts(strrep(x, '\pre (granger)\', '\cwt result\StartPush\')), RAWDATAPATHs);
 arrayfun(@mkdir, SAVEPATHs);
 
 %% Parmas

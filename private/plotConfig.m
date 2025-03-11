@@ -1,18 +1,19 @@
 %% Frequency band segment
-% fRanges{1, 1} = [1, 3.5]; % delta
-% fRanges{2, 1} = [3.7, 7.3]; % theta
-% fRanges{3, 1} = [7.9, 12.6]; % alpha
-% fRanges{4, 1} = [13.5, 28.9]; % beta
-% fRanges{5, 1} = [31, 71.6]; % gamma
+% fRanges{1, 1} = [1.8, 2.2]; % prediction
+% fRanges{2, 1} = [0.6, 4.4]; % delta
+% fRanges{3, 1} = [4.6, 7.6]; % theta
+% fRanges{4, 1} = [8.1, 13.2]; % alpha
+% fRanges{5, 1} = [14.1, 32.5]; % beta
+% fRanges{6, 1} = [34.9, 69.8]; % gamma
+% fBands = {'prediction', '\delta', '\theta', '\alpha', '\beta', '\gamma'};
 
-fRanges{1, 1} = [0.5, 2]; % low-delta
-fRanges{2, 1} = [2, 4]; % high-delta
+fRanges{1, 1} = [1.8, 2.2]; % prediction
+fRanges{2, 1} = [0.6, 4]; % delta
 fRanges{3, 1} = [4, 8]; % theta
 fRanges{4, 1} = [8, 14]; % alpha
 fRanges{5, 1} = [14, 30]; % beta
 fRanges{6, 1} = [30, 70]; % gamma
-
-fBands = {'low \delta', 'high \delta', '\theta', '\alpha', '\beta', '\gamma'};
+fBands = {'prediction', '\delta', '\theta', '\alpha', '\beta', '\gamma'};
 
 %% Plot settings
 set(0, "DefaultFigureWindowState", "maximized");

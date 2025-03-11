@@ -3,7 +3,7 @@ ccc;
 AREAs = {'AC', 'PFC'};
 temp = dir("..\MAT Data\cwt result\Baseline\**\cwtres_*.mat");
 SINGLEPATHs = unique({temp.folder})';
-RAWDATAPATHs = cellfun(@(x) strrep(x, '\cwt result\Baseline\', '\pre\'), SINGLEPATHs, "UniformOutput", false);
+RAWDATAPATHs = cellfun(@(x) strrep(x, '\cwt result\Baseline\', '\pre (granger)\'), SINGLEPATHs, "UniformOutput", false);
 GRANGERROOTPATHs = cellfun(@(x) strrep(x, '\cwt result\Baseline\', '\granger result raw\Baseline\'), SINGLEPATHs, "UniformOutput", false);
 cellfun(@mkdir, GRANGERROOTPATHs);
 

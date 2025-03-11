@@ -1,6 +1,6 @@
 ccc;
 
-RAWDATAPATHs = dir("..\MAT Data\pre\single\**\*Active\**\Prediction Data_*.mat");
+RAWDATAPATHs = dir("..\MAT Data\pre (granger)\single\**\*Active\**\Prediction Data_*.mat");
 MATNAMEs = {RAWDATAPATHs.name}';
 AREAs = cellfun(@(x) x(strfind(x, '_') + 1:end - 4), MATNAMEs, "UniformOutput", false);
 RAWDATAPATHs = arrayfun(@(x) string(fullfile(x.folder, x.name)), RAWDATAPATHs);
@@ -23,7 +23,7 @@ for mIndex = 1:length(RAWDATAPATHs)
 
     for sIndex = 1:length(nSTDs)
         disp(['Current: number of STD = ', num2str(nSTDs(sIndex))]);
-        SAVEPATH = strrep(fileparts(RAWDATAPATHs(mIndex)), '\pre\', ['\cwt result\Prediction\', num2str(nSTDs(sIndex)), '\']);
+        SAVEPATH = strrep(fileparts(RAWDATAPATHs(mIndex)), '\pre (granger)\', ['\cwt result\Prediction\', num2str(nSTDs(sIndex)), '\']);
         mkdir(SAVEPATH);
 
         windowNew = [0, ISI * nSTDs(sIndex)];

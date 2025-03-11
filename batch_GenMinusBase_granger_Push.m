@@ -1,7 +1,7 @@
 ccc;
 
 %% Path
-SINGLEPATHs = dir("..\MAT Data\granger result raw\Push\**\population\**\*Active\**\*.mat");
+SINGLEPATHs = dir("..\MAT Data\granger result raw\Push\**\single\**\*Active\**\*.mat");
 % SINGLEPATHs = dir("..\MAT Data\granger result raw\Push\**\*.mat");
 SINGLEPATHs = unique({SINGLEPATHs.folder})';
 SAVEPATHs = cellfun(@(x) strrep(x, '\granger result raw\', '\granger result minus base\'), SINGLEPATHs, "UniformOutput", false);
@@ -46,7 +46,8 @@ for sIndex = 1:length(SINGLEPATHs)
     idx = unique(dsearchn(data(1).freq, f));
     grangerspctrmBase = grangerspctrmBase(:, idx, :);
 
-    grangerspctrm = grangerspctrm - max(grangerspctrmBase, [], 3);
+    % grangerspctrm = grangerspctrm - max(grangerspctrmBase, [], 3);
+    grangerspctrm = grangerspctrm - mean(grangerspctrmBase, 3);
 
     if contains(SINGLEPATHs{sIndex}, '\CC\')
         monkeyID = 1;

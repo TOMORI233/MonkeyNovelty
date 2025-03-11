@@ -43,7 +43,7 @@ end
 colormap('jet');
 scaleAxes("x", [t(min(cat(2, tIdx{:}))), t(max(cat(2, tIdx{:})))]);
 scaleAxes("y", [min(cat(2, fRanges{:})), max(cat(2, fRanges{:}))]);
-scaleAxes("c", "on", "symOpt", "max");
+scaleAxes("c", "on", "symOpt", "positive");
 cb = colorbar("Position", [0.95, 0.12, 0.01, 0.8]);
 cb.Label.String = 'GC';
 cb.Label.FontSize = 12;
@@ -55,18 +55,18 @@ addTitle2Fig([sourceArea, ' to ', targetArea, ' | channels of ', topoArea], ...
 mPrint(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC TFR-', topoArea, '.jpg']), "-djpeg", "-r600");
 
 %% avg GC tuning
-figure;
-for fIndex = 1:length(GC_tuning)
-    mSubplot(2, 3, fIndex, "margins", [0.1, 0.1, 0.15, 0.15]);
-    plot(edges, GC_tuning{fIndex}, "Color", "b");
-    hold on;
-    errorbar(edges, mean(GC_tuning{fIndex}, 2), SE(GC_tuning{fIndex}, 2), "Color", "r", "LineWidth", 2);
-    title([fBands{fIndex}, '(', num2str(roundn(fRanges{fIndex}(1), -2)), '~', num2str(roundn(fRanges{fIndex}(2), -2)), ' Hz)']);
-    xlabel("Time (ms)");
-    ylabel("GC");
-    xlim([t(min(cat(2, tIdx{:}))), t(max(cat(2, tIdx{:})))]);
-end
-addLines2Axes(struct("X", num2cell(500 * ((1:max(t) / 500)' - 1))));
-addTitle2Fig([sourceArea, ' to ', targetArea, ' | channels of ', topoArea], ...
-             "FontSize", 14, "FontWeight", "bold", "HorizontalAlignment", "center");
-mPrint(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC tuning-', topoArea, '.jpg']), "-djpeg", "-r600");
+% figure;
+% for fIndex = 1:length(GC_tuning)
+%     mSubplot(2, 3, fIndex, "margins", [0.1, 0.1, 0.15, 0.15]);
+%     plot(edges, GC_tuning{fIndex}, "Color", "b");
+%     hold on;
+%     errorbar(edges, mean(GC_tuning{fIndex}, 2), SE(GC_tuning{fIndex}, 2), "Color", "r", "LineWidth", 2);
+%     title([fBands{fIndex}, '(', num2str(roundn(fRanges{fIndex}(1), -2)), '~', num2str(roundn(fRanges{fIndex}(2), -2)), ' Hz)']);
+%     xlabel("Time (ms)");
+%     ylabel("GC");
+%     xlim([t(min(cat(2, tIdx{:}))), t(max(cat(2, tIdx{:})))]);
+% end
+% addLines2Axes(struct("X", num2cell(500 * ((1:max(t) / 500)' - 1))));
+% addTitle2Fig([sourceArea, ' to ', targetArea, ' | channels of ', topoArea], ...
+%              "FontSize", 14, "FontWeight", "bold", "HorizontalAlignment", "center");
+% mPrint(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC tuning-', topoArea, '.jpg']), "-djpeg", "-r600");

@@ -1,10 +1,10 @@
 ccc;
 
-RAWDATAPATHs = dir("..\MAT Data\pre\single\**\7-10Freq Active\**\Prediction Data_*.mat");
+RAWDATAPATHs = dir("..\MAT Data\pre (re-referenced)\single\**\7-10Freq Active\**\Prediction Data_*.mat");
 MATNAMEs = {RAWDATAPATHs.name}';
 AREAs = cellfun(@(x) x(strfind(x, '_') + 1:end - 4), MATNAMEs, "UniformOutput", false);
 RAWDATAPATHs = arrayfun(@(x) string(fullfile(x.folder, x.name)), RAWDATAPATHs);
-CWTPATHs = arrayfun(@(x) fileparts(strrep(x, '\pre\', '\cwt result\Prediction\')), RAWDATAPATHs);
+CWTPATHs = arrayfun(@(x) fileparts(strrep(x, '\pre (re-referenced)\', '\cwt result\Prediction\')), RAWDATAPATHs);
 FIGUREPATHs = arrayfun(@(x) fileparts(strrep(x, '\MAT Data\', '\Figures\')), RAWDATAPATHs);
 arrayfun(@mkdir, FIGUREPATHs);
 

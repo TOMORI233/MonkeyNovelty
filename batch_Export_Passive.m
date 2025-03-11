@@ -17,7 +17,6 @@ arrayfun(@mkdir, SAVEPATHs);
 windowICA  = [-1000,  1000]; % ms
 windowP    = [-3000,  7000]; % ms
 windowPE   = [-1000,  1000]; % ms
-windowDM   = [-1000,  1000]; % ms
 
 tTh = 0.2;
 chTh = 20;

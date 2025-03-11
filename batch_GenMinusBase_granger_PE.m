@@ -1,9 +1,10 @@
 ccc;
 
 %% Path
-SINGLEPATHs = dir("..\MAT Data\granger result raw\PE\**\population\**\*Active\**\*.mat");
-% SINGLEPATHs = dir("..\MAT Data\granger result raw\PE\**\*.mat");
+% SINGLEPATHs = dir("..\MAT Data\granger result raw\PE\**\population\**\*Active\**\*.mat");
+SINGLEPATHs = dir("..\MAT Data\granger result raw\PE\**\single\**\*.mat");
 SINGLEPATHs = unique({SINGLEPATHs.folder})';
+SINGLEPATHs(contains(SINGLEPATHs, '\dev\')) = [];
 SAVEPATHs = cellfun(@(x) strrep(x, '\granger result raw\', '\granger result minus base\'), SINGLEPATHs, "UniformOutput", false);
 cellfun(@mkdir, SAVEPATHs);
 
@@ -46,7 +47,8 @@ for sIndex = 1:length(SINGLEPATHs)
     idx = unique(dsearchn(data(1).freq, f));
     grangerspctrmBase = grangerspctrmBase(:, idx, :);
 
-    grangerspctrm = grangerspctrm - max(grangerspctrmBase, [], 3);
+    % grangerspctrm = grangerspctrm - max(grangerspctrmBase, [], 3);
+    grangerspctrm = grangerspctrm - mean(grangerspctrmBase, 3);
 
     if contains(SINGLEPATHs{sIndex}, '\CC\')
         monkeyID = 1;

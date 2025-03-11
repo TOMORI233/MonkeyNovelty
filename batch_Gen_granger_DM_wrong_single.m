@@ -3,19 +3,17 @@ ccc;
 AREAs = {'AC', 'PFC'};
 temp = dir("..\MAT Data\cwt result\DM\**\cwtres_*.mat");
 SINGLEPATHs = unique({temp.folder})';
-RAWDATAPATHs = cellfun(@(x) strrep(x, '\cwt result\DM\', '\pre\'), SINGLEPATHs, "UniformOutput", false);
-GRANGERROOTPATHs = cellfun(@(x) strrep(x, '\cwt result\DM\', '\granger result raw\DM\wrong\'), SINGLEPATHs, "UniformOutput", false);
-cellfun(@mkdir, GRANGERROOTPATHs);
+RAWDATAPATHs = cellfun(@(x) strrep(x, '\cwt result\DM\', '\pre (granger)\'), SINGLEPATHs, "UniformOutput", false);
 
 %% Params
 ncmb = 64;
 
 %% granger causality computation
-for mIndex = 1:length(SINGLEPATHs)
-    disp(['Current: ', strrep(SINGLEPATHs{mIndex}, getRootDirPath(SINGLEPATHs{mIndex}, 1), '')]);
+for sIndex = 1:length(SINGLEPATHs)
+    disp(['Current: ', strrep(SINGLEPATHs{sIndex}, getRootDirPath(SINGLEPATHs{sIndex}, 1), '')]);
 
-    CWTPATHs1 = dir(fullfile(SINGLEPATHs{mIndex}, ['cwtres_', AREAs{1}, '*.mat']));
-    CWTPATHs2 = dir(fullfile(SINGLEPATHs{mIndex}, ['cwtres_', AREAs{2}, '*.mat']));
+    CWTPATHs1 = dir(fullfile(SINGLEPATHs{sIndex}, ['cwtres_', AREAs{1}, '*.mat']));
+    CWTPATHs2 = dir(fullfile(SINGLEPATHs{sIndex}, ['cwtres_', AREAs{2}, '*.mat']));
 
     CWTPATHs1 = arrayfun(@(x) fullfile(x.folder, x.name), CWTPATHs1, "UniformOutput", false);
     CWTPATHs2 = arrayfun(@(x) fullfile(x.folder, x.name), CWTPATHs2, "UniformOutput", false);
@@ -29,17 +27,20 @@ for mIndex = 1:length(SINGLEPATHs)
     MATNAMEs = mCell2mat(arrayfun(@(x) cellfun(@(y) ['grangerres_', AREAs{1}, '-CH', ord1(x, :), '_', AREAs{2}, '-CH', ord2(y(1), :), '-CH', ord2(y(2), :), '.mat'], ...
                                                cmbIdx, "UniformOutput", false), ...
                                   (1:length(CWTPATHs1))', "UniformOutput", false));
-    GRANGERPATHs = cellfun(@(x) fullfile(GRANGERROOTPATHs{mIndex}, x), MATNAMEs, "UniformOutput", false);
+    GRANGERROOTPATHs = arrayfun(@(x) strrep(SINGLEPATHs{sIndex}, '\cwt result\DM\single\', ['\granger result raw\DM\wrong\ratio ', num2str(x), '\single\']), [1; 2], "UniformOutput", false);
+    cellfun(@mkdir, GRANGERROOTPATHs);
+
+    GRANGERPATHs = cellfun(@(x) cellfun(@(y) fullfile(x, y), MATNAMEs, "UniformOutput", false), GRANGERROOTPATHs, "UniformOutput", false);
+    GRANGERPATHs = cat(3, GRANGERPATHs{:});
     skipIdx = cellfun(@(x) exist(x, "file"), GRANGERPATHs);
 
-    if all(skipIdx)
+    if all(skipIdx, 'all')
         continue;
     end
 
     % load
-    load(CWTPATHs1{1}, "f", "coi", "t", "correctIdx");
-    load(fullfile(RAWDATAPATHs{mIndex}, ['DM Data_', AREAs{1}, '.mat']), "fs");
-    trialIdx = ~correctIdx; % wrong
+    load(CWTPATHs1{1}, "f", "coi", "t", "correctIdx", "ratioIdx");
+    load(fullfile(RAWDATAPATHs{sIndex}, ['DM Data_', AREAs{1}, '.mat']), "fs");
 
     for cIndex2 = 1:length(CWTPATHs2) / ncmb
 
@@ -48,30 +49,46 @@ for mIndex = 1:length(SINGLEPATHs)
         end
 
         chIdx2 = cmbIdx{cIndex2}(1):cmbIdx{cIndex2}(end);
-        cwtres2 = zeros(sum(trialIdx), ncmb, length(f), length(t));
+        cwtres2 = zeros(length(ratioIdx), ncmb, length(f), length(t));
         for index = 1:ncmb
-            cwtres2(:, index, :, :) = load(CWTPATHs2{chIdx2(index)}).cwtres(trialIdx, :, :, :);
+            cwtres2(:, index, :, :) = load(CWTPATHs2{chIdx2(index)}).cwtres;
         end
 
         for cIndex1 = 1:length(CWTPATHs1)
 
-            if skipIdx(cIndex1, cIndex2)
+            if all(skipIdx(cIndex1, cIndex2, :))
                 continue;
             end
 
-            tic;
-            cwtres1 = load(CWTPATHs1{cIndex1}).cwtres(trialIdx, :, :, :);
-            temp = cat(2, cwtres1, cwtres2);
-            res = mGrangerWaveletFourier(temp, f, coi, fs);
+            cwtres1 = load(CWTPATHs1{cIndex1}).cwtres;
 
-            res.time = t;
+            for dIndex = 1:2
 
-            res.channelcmb = strrep(res.channelcmb, 'seed', [AREAs{1}, '-', num2str(cIndex1)]);
-            res.channelcmb(2:2:end, 1) = arrayfun(@(x) [AREAs{2}, '-', num2str(x)], chIdx2', "UniformOutput", false);
-            res.channelcmb(1:2:end, 2) = arrayfun(@(x) [AREAs{2}, '-', num2str(x)], chIdx2', "UniformOutput", false);
+                if skipIdx(cIndex1, cIndex2, dIndex)
+                    continue;
+                end
 
-            save(GRANGERPATHs{cIndex1, cIndex2}, "res");
-            toc;
+                disp(['Current: ', AREAs{1}, ' CH', ord1(cIndex1, :), ' ←→ ', ...
+                                   AREAs{2}, ' CH', ord2(cmbIdx{cIndex2}(1), :), ...
+                                             '-CH', ord2(cmbIdx{cIndex2}(end), :), ...
+                                   ' | ratio ', num2str(dIndex)]);
+
+                trialIdx = ~correctIdx & ratioIdx == dIndex; % wrong
+
+                tic;
+                temp = cat(2, cwtres1(trialIdx, :, :, :), cwtres2(trialIdx, :, :, :));
+                res = mGrangerWaveletFourier(temp, f, coi, fs);
+
+                res.time = t;
+
+                res.channelcmb = strrep(res.channelcmb, 'seed', [AREAs{1}, '-', num2str(cIndex1)]);
+                res.channelcmb(2:2:end, 1) = arrayfun(@(x) [AREAs{2}, '-', num2str(x)], chIdx2', "UniformOutput", false);
+                res.channelcmb(1:2:end, 2) = arrayfun(@(x) [AREAs{2}, '-', num2str(x)], chIdx2', "UniformOutput", false);
+
+                save(GRANGERPATHs{cIndex1, cIndex2, dIndex}, "res");
+                toc;
+            end
+
         end
 
     end

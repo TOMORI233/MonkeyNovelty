@@ -1,14 +1,15 @@
 ccc;
 
 %% Path
-GRANGERPATHs0 = dir("..\MAT Data\granger result raw\Prediction\**\*.mat");
+% GRANGERPATHs0 = dir("..\MAT Data\granger result raw\Prediction\**\*.mat");
+GRANGERPATHs0 = dir("..\MAT Data\granger result raw\Prediction\**\single\**\*.mat");
 SINGLEPATHs = unique({GRANGERPATHs0.folder})';
 SAVEPATHs = cellfun(@(x) strrep(x, '\granger result raw\', '\granger result minus base\'), SINGLEPATHs, "UniformOutput", false);
 cellfun(@mkdir, SAVEPATHs);
 GRANGERPATHs0 = arrayfun(@(x) fullfile(x.folder, x.name), GRANGERPATHs0, "UniformOutput", false);
 
 %% Params
-load("..\MAT Data\pre\single\CC\7-10Freq Active\cc20220520\Prediction Data_AC.mat", "trialAll");
+load("..\MAT Data\pre (granger)\single\CC\7-10Freq Active\cc20220520\Prediction Data_AC.mat", "trialAll");
 
 % Time
 step = 50;
@@ -49,7 +50,8 @@ for sIndex = 1:length(SINGLEPATHs)
     idx = unique(dsearchn(data(1).freq, f));
     grangerspctrmBase = grangerspctrmBase(:, idx, :);
 
-    grangerspctrm = grangerspctrm - max(grangerspctrmBase, [], 3);
+    % grangerspctrm = grangerspctrm - max(grangerspctrmBase, [], 3);
+    grangerspctrm = grangerspctrm - mean(grangerspctrmBase, 3);
 
     if contains(SINGLEPATHs{sIndex}, '\CC\', 'IgnoreCase', true)
         monkeyID = 1;

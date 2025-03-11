@@ -3,7 +3,7 @@ ccc;
 AREAs = {'AC', 'PFC'};
 temp = dir("..\MAT Data\cwt result\PE\**\cwtres_*.mat");
 SINGLEPATHs = unique({temp.folder})';
-RAWDATAPATHs = cellfun(@(x) strrep(x, '\cwt result\PE\', '\pre\'), SINGLEPATHs, "UniformOutput", false);
+RAWDATAPATHs = cellfun(@(x) strrep(x, '\cwt result\PE\', '\pre (granger)\'), SINGLEPATHs, "UniformOutput", false);
 
 %% Params
 ncmb = 64;

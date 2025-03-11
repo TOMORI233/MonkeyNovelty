@@ -1,5 +1,5 @@
 ccc;
-temp = dir("D:\Lab members\XHX\ECOG\MAT Data\pre\single\**\7-10Freq Active\**\ICA res_*.mat");
+temp = dir("D:\Lab members\XHX\ECOG\MAT Data\pre (granger)\single\**\7-10Freq Active\**\ICA res_*.mat");
 
 idx1 = contains({temp.name}', 'AC');
 idx2 = contains({temp.folder}', '\CC\');

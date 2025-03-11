@@ -1,0 +1,39 @@
+% ccc;
+clear; clc;
+
+SINGLEPATHs = dir("..\MAT Data\granger result minus base\Push\**\single\**\*.mat");
+SINGLEPATHs = unique({SINGLEPATHs.folder})';
+SINGLEPATHs = SINGLEPATHs(contains(SINGLEPATHs, 'Active'));
+
+%% Collect data
+[~, temp] = cellfun(@(x) getLastDirPath(x, 5), SINGLEPATHs, "UniformOutput", false);
+MONKEYs = unique(cellfun(@(x) x{end - 2}, temp, "UniformOutput", false));
+
+% loop for each monkey
+for mIndex = 1:length(MONKEYs)
+    PATHs = SINGLEPATHs(contains(SINGLEPATHs, ['\', MONKEYs{mIndex}, '\']));
+
+    [~, temp] = cellfun(@(x) getLastDirPath(x, 5), PATHs, "UniformOutput", false);
+    RATIOs = unique(cellfun(@(x) x{1}, temp, "UniformOutput", false));
+
+    % loop for each ratio
+    for rIndex = 1:length(RATIOs)
+        disp(['Current: ', MONKEYs{mIndex}, '\', RATIOs{rIndex}]);
+        PATHsTemp = PATHs(contains(PATHs, ['\', RATIOs{rIndex}, '\']));
+        SAVEPATH = strrep(getRootDirPath(PATHsTemp{1}, 1), '\single\', '\average\');
+        
+        if exist(fullfile(SAVEPATH, "grangerres.mat"), "file")
+            continue;
+        end
+
+        data = cellfun(@(x) load(fullfile(x, "grangerres.mat")), PATHsTemp);
+        varNames = fieldnames(data);
+        idx = matches(varNames, regexpPattern("^grangerspctrm.*$"));
+        cellfun(@(x) assignin("base", x, cat(4, data.(x))), varNames(idx));
+        cellfun(@(x) evalin("base", [x, '=squeeze(mean(', x, ', 4));']), varNames(idx));
+        parseStruct(data(1), varNames{~idx});
+        mkdir(SAVEPATH);
+        save(fullfile(SAVEPATH, "grangerres.mat"), varNames{:}, "-v7.3");
+    end
+    
+end

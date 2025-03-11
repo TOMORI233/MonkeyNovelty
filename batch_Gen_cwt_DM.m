@@ -1,10 +1,10 @@
 ccc;
 
-RAWDATAPATHs = dir("..\MAT Data\pre\single\**\DM Data_*.mat");
+RAWDATAPATHs = dir("..\MAT Data\pre (granger)\single\**\DM Data_*.mat");
 MATNAMEs = {RAWDATAPATHs.name}';
 AREAs = cellfun(@(x) x(strfind(x, '_') + 1:end - 4), MATNAMEs, "UniformOutput", false);
 RAWDATAPATHs = arrayfun(@(x) string(fullfile(x.folder, x.name)), RAWDATAPATHs);
-SAVEPATHs = arrayfun(@(x) fileparts(strrep(x, '\pre\', '\cwt result\DM\')), RAWDATAPATHs);
+SAVEPATHs = arrayfun(@(x) fileparts(strrep(x, '\pre (granger)\', '\cwt result\DM\')), RAWDATAPATHs);
 arrayfun(@mkdir, SAVEPATHs);
 
 %% Parmas
@@ -16,13 +16,21 @@ T = 10e3; % ms
 for mIndex = 1:length(RAWDATAPATHs)
     disp(['Current: ', char(RAWDATAPATHs(mIndex))]);
 
-    load(RAWDATAPATHs(mIndex), "trialsECOG_C", "trialsECOG_W", "fs", "windowDM");
-    t = linspace(windowDM(1), windowDM(2), size(trialsECOG_C{1}, 2));
+    load(RAWDATAPATHs(mIndex), "trialsECOG_C", "trialsECOG_W", "fs", "windowDM", "dRatio_selected");
+    t = linspace(windowDM(1), windowDM(2), size(trialsECOG_C{1}{1}, 2));
     tIdx = find(t >= windowNew(1), 1):find(t >= windowNew(2), 1);
     t = t(tIdx);
 
     trialsECOG = cat(1, trialsECOG_C, trialsECOG_W);
-    correctIdx = cat(1, true(length(trialsECOG_C), 1), false(length(trialsECOG_W), 1));
+    correctIdx = [true(length(trialsECOG{1}), 1); ...
+                  true(length(trialsECOG{2}), 1); ...
+                  false(length(trialsECOG{3}), 1); ...
+                  false(length(trialsECOG{4}), 1)];
+    ratioIdx = [ones(length(trialsECOG{1}), 1); ...
+                ones(length(trialsECOG{2}), 1) * 2; ...
+                ones(length(trialsECOG{3}), 1); ...
+                ones(length(trialsECOG{4}), 1) * 2];
+    trialsECOG = cat(1, trialsECOG{:});
 
     % tailor and pad
     trialsECOG = cutData(trialsECOG, windowDM, windowNew);
@@ -47,7 +55,7 @@ for mIndex = 1:length(RAWDATAPATHs)
         temp = cellfun(@(x) x(cIndex, :), trialsECOG, "UniformOutput", false);
         temp = cwtAny(temp, fs, 20, "mode", "GPU");
         cwtres = temp(:, :, fIdx, nPad + 1:nPad + nTime);
-        save(fullfile(SAVEPATHs(mIndex), ['cwtres_', AREAs{mIndex}, '-CH', ord(cIndex, :), '.mat']), "correctIdx", "cwtres", "f", "coi", "t", "fs", "-v7.3");
+        save(fullfile(SAVEPATHs(mIndex), ['cwtres_', AREAs{mIndex}, '-CH', ord(cIndex, :), '.mat']), "correctIdx", "ratioIdx", "cwtres", "f", "coi", "t", "fs", "-v7.3");
     end
 
 end

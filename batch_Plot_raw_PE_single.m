@@ -1,6 +1,6 @@
 ccc;
 
-RAWDATAPATHs = dir("..\MAT Data\pre\single\**\7-10Freq Active\**\PE Data_*.mat");
+RAWDATAPATHs = dir("..\MAT Data\pre (re-referenced)\single\**\7-10Freq Active\**\PE Data_*.mat");
 MATNAMEs = {RAWDATAPATHs.name}';
 AREAs = cellfun(@(x) x(strfind(x, '_') + 1:end - 4), MATNAMEs, "UniformOutput", false);
 RAWDATAPATHs = arrayfun(@(x) string(fullfile(x.folder, x.name)), RAWDATAPATHs);

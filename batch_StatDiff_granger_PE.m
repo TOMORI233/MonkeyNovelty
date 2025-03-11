@@ -1,14 +1,15 @@
-ccc;
+% ccc;
+clear; clc;
 
-SINGLEPATHs = dir("..\MAT Data\granger result minus base\PE\**\population\**\*.mat");
+SINGLEPATHs = dir("..\MAT Data\granger result minus base\PE\**\average\**\*.mat");
 SINGLEPATHs = unique({SINGLEPATHs.folder})';
 SINGLEPATHs = SINGLEPATHs(contains(SINGLEPATHs, 'Active'));
 
 %% Params
 nperm = 1e3;
-alphaVal = 0.01;
+alphaVal = 0.05;
 
-windowStat = {[0, 500]; [200, 400]};
+windowStat = {[0, 500]};
 
 run("private\plotConfig.m");
 
@@ -22,7 +23,7 @@ for mIndex = 1:length(MONKEYs)
     GRANGERPATHsDEV = GRANGERPATHs(~contains(GRANGERPATHs, '\1\'));
     GRANGERPATHsSTD = replace(GRANGERPATHsDEV, regexpPattern('\\PE\\[^\\]+\\'), '\PE\1\');
 
-    % Roop for each day
+    % Roop for each ratio
     for dIndex = 1:length(GRANGERPATHsDEV)
         disp(['Current: ', getLastDirPath(GRANGERPATHsDEV{dIndex}, 5)]);
         STATPATH = replace(GRANGERPATHsDEV{dIndex}, '\granger result minus base\', '\granger statistics\');
@@ -69,31 +70,58 @@ for mIndex = 1:length(MONKEYs)
         grangerspctrmDEV = cellfun(@(x) mean(grangerspctrmDEV(:, :, x), 3), tIdx, "UniformOutput", false);
         grangerspctrmDEV = cat(3, grangerspctrmDEV{:});
 
-        % shuffle at channel level across dev and std
-        nChannelcmb = size(grangerspctrmDEV, 1);
+        nFreq = length(fIdx);
+        % nFreq = length(f);
+        nTime = length(tIdx);
+
         varNames = fieldnames(dataDEV);
-        varNames = varNames(contains(varNames, "grangerspctrm_"));
-        cellfun(@(x) assignin("caller", ['perm_', x], zeros(size(dataDEV.(x), 1), size(grangerspctrmDEV, 2), size(grangerspctrmDEV, 3), nperm)), varNames);
+        dirNames = varNames(matches(varNames, regexpPattern("^grangerspctrm_.*$")));
+        dirs = cellfun(@(x) strrep(x, 'grangerspctrm_', ''), dirNames, "UniformOutput", false);
+        dirs = cellfun(@(x) strrep(x, '2', '→'), dirs, "UniformOutput", false);
+        dirs = cellfun(@(x) strrep(x, '_', ' | '), dirs, "UniformOutput", false);
+        dirs = cellfun(@(x) strrep(x, 'topo', ''), dirs, "UniformOutput", false);
+        topos = cellfun(@(x) x(strfind(x, 'topo') + 4:end), dirNames, "UniformOutput", false);
+        toposOther = topos([2, 1, 4, 3]);
+        source = [true, false, false, true];
 
-        grangerspctrm = zeros(size(grangerspctrmDEV));
-        tic;
-        for index = 1:nperm
-            disp(['Permutation: ', num2str(index), '/', num2str(nperm)]);
-            shuffleIdx = rand(nChannelcmb, 1) > 0.5;
-            grangerspctrm(shuffleIdx, :, :) = grangerspctrmDEV(shuffleIdx, :, :);
-            grangerspctrm(~shuffleIdx, :, :) = grangerspctrmSTD(~shuffleIdx, :, :);
-            section_granger_categorization;
-            cellfun(@(x) evalin("caller", ['perm_', x, '(:, :, :, index) = ', x, ';']), varNames);
+        %% 
+        p = cell(length(dirs), 1);
+
+        % loop for each direction
+        for dirIndex = 1:length(dirs)
+            currentTopo = topos{dirIndex};
+            currentTopoOther = toposOther{dirIndex};
+            chsOther = eval(['chs2Avg', currentTopoOther]);
+            nCh = eval(['nCh', currentTopo]);
+            p{dirIndex} = nan(nCh, nFreq, nTime);
+
+            % loop for each topo channel
+            for cIndex = 1:nCh
+                currentChannel = [currentTopo, '-', num2str(cIndex)];
+
+                % topo as source
+                if source(dirIndex)
+                    idx = find(strcmp(channelcmb(:, 1), currentChannel));
+                else % topo as target
+                    idx = find(strcmp(channelcmb(:, 2), currentChannel));
+                end
+
+                idx = idx(chsOther);
+
+                data1 = squeeze(grangerspctrmDEV(idx, :, :));
+                data2 = squeeze(grangerspctrmSTD(idx, :, :));
+                data1 = cellfun(@squeeze, num2cell(data1, [2, 3]), "UniformOutput", false);
+                data2 = cellfun(@squeeze, num2cell(data2, [2, 3]), "UniformOutput", false);
+
+                cfg = [];
+                cfg.tail = -1; % right
+                cfg.clustertail = -1;
+                stat = CBPT(cfg, data1, data2);
+                p{dirIndex}(cIndex, :, :) = stat.prob;
+            end
+
         end
-        toc;
 
-        grangerspctrm = grangerspctrmDEV;
-        section_granger_categorization;
-        cnt = cellfun(@(x) evalin("caller", ['perm_', x, ' > ', x, ';']), varNames, "UniformOutput", false);
-        p = cellfun(@(x) sum(x, 4) / nperm, cnt, "UniformOutput", false);
-        mask = cellfun(@(x) fdr_bh(x, alphaVal, 'pdep', 'no'), p, "UniformOutput", false);
-        dirNames = varNames;
-        varNames = fieldnames(getVarsFromWorkspace("^perm_.*$"));
-        save(fullfile(STATPATH, "grangerstat.mat"), varNames{:}, "dirNames", "alphaVal", "p", "mask", "fRanges", "fBands", "tRanges", "edges", "-v7.3");
+        save(fullfile(STATPATH, "grangerstat.mat"), "channelcmb", "grangerspctrmDEV", "grangerspctrmSTD", "dirNames", "alphaVal", "p", "fRanges", "fBands", "tRanges", "edges", "-v7.3");
     end
 end
