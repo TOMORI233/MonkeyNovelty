@@ -106,7 +106,8 @@ for mIndex = 1:length(monkeyIDs)
             [Y, X] = find(maskBoth(:, :, fIndex, dIndex));
             arrayfun(@(x, y) text(edges(x), edges(y), '★', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'Color', 'w', 'FontSize', 10), X, Y);
             
-            colormap(mColormap);
+            % colormap(mColormap);
+            colormap('jet');
             set(gca, "XLimitMethod", "tight");
             set(gca, "YLimitMethod", "tight");
             if dIndex == 1

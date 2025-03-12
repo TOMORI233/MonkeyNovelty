@@ -1,102 +1,98 @@
-%% Preprocess
-batch_Export_Active; % ICA
-% batch_Export_Passive; % not yet analyzed
-batch_Preprocess_raw; % re-referenced
-batch_Preprocess_granger; % subtract ERP for granger
+%% Preprocess (DONE)
+% Perform ICA on raw data
+Step1_Preprocess_Export_Active;
+Step1_Preprocess_Export_Passive;
+Step1_Preprocess_Export_ActiveExt; % ISI=400,700, include Step2
 
-% Export ext experiments (including re-referencing and subtracting ERP)
-batch_Export_Active_Ext;
+% Re-reference: for raw wave analysis
+Step2_Preprocess_Rereference;
 
-%% Cwt generation
-%%% cwt generation for raw data (Prediction) %%%
-% batch_Gen_cwt_Prediction_raw_CC;
-% batch_Gen_cwt_Prediction_raw_XX;
-%%% ---------------------------------------- %%%
+% Subtract by ERP: for GC analysis
+Step2_Preprocess_Granger;
 
-%%% cwt generation for granger %%%
-batch_Gen_cwt_Baseline;
-batch_Gen_cwt_DM;
-batch_Gen_cwt_PE;
-batch_Gen_cwt_Prediction;
-batch_Gen_cwt_Push;
-% batch_Gen_cwt_StartPush; % serve as a control group for Push-aligned
-                           % granger (but unnecessary)
-%%% -------------------------- %%%
+% Exclude bad channels from analysis
+Step2_Preprocess_ExcludeBadChannels;
+
+%% Cwt generation (DONE)
+Step3_GenCWT_Baseline;
+Step3_GenCWT_BaselineExt; % ISI=400,700
+Step3_GenCWT_PE;
+Step3_GenCWT_Prediction;
+Step3_GenCWT_PredictionExt; % ISI=400,700
 
 %% GC generation
-%%% Generate daily GC %%%
-% For efficiency, you can run with several MATLAB progresses using scripts
-% like `P12_single` and `P34_single`.
-batch_Gen_granger_Baseline_single;
-batch_Gen_granger_DM_correct_single;
-batch_Gen_granger_DM_wrong_single
-batch_Gen_granger_PE_all_single; % for 5 ratios separately
-batch_Gen_granger_Push_all_single; % for 4 deviant ratios separately
-batch_Gen_granger_Prediction_single; % for [7,8,9,10] std numbers separately
-% batch_Gen_granger_StartPush_single;
-%%% ------------------------------ %%%
+% Generate daily GC (DONE)
+Step4_GenGranger_Baseline;
+Step4_GenGranger_BaselineExt;
+Step4_GenGranger_PE; % for 5 ratios separately
+Step4_GenGranger_Prediction; % for [7,8,9,10] std numbers separately
+Step4_GenGranger_PredictionExt; % for [7,8,9,10] std numbers separately
 
-%%% Generate population GC (aborted) %%%
-% In folder `population`, scripts that end with '_population' compute granger
-% causality using combined data from all days (the result is biased).
-%%% --------------------------------------------- %%%
+% Assign frequency bands (TODO)
+Step5_AssignFreqBands;
 
-%%% Baseline subtraction %%%
-batch_GenMinusBase_granger_DM;
-batch_GenMinusBase_granger_PE;
-batch_GenMinusBase_granger_Push;
-batch_GenMinusBase_granger_Prediction;
-% batch_GenMinusBase_granger_StartPush;
-%%% -------------------- %%%
+% Baseline subtraction (TODO)
+Step5_MinusBaseGranger_PE;
+Step5_MinusBaseGranger_Prediction;
+Step5_MinusBaseGranger_PredictionExt;
 
-%%% Average across days %%%
-batch_GenAverageDay_granger_DM;
-batch_GenAverageDay_granger_PE;
-batch_GenAverageDay_granger_Push;
-batch_GenAverageDay_granger_Prediction;
-% batch_GenAverageDay_granger_StartPush;
-%%% ------------------- %%%
+% Average across days (TODO)
+Step6_AverageGranger_PE;
+Step6_AverageGranger_Prediction;
 
-%% Preview GC TFR (*)
+%% Preview GC TFR (TODO)
 % This script plots granger time-frequency results for both areas and both
 % directions (2*2=4) for any protocol
-batch_Plot_granger;
+batch_Plot_Granger;
 
-%% GC Statistics (*)
+%% GC Statistics (TODO)
 % Permutation test with control group
-batch_StatDiff_granger_PE;
-batch_StatDiff_granger_DM;
-% batch_StatDiffGroup_granger_PE; % averaging diff GCs across ratios does
-                                  % not provide a good result (using intersection 
-                                  % of statistical results of 4 deviant raitos is
-                                  % more reliable)
-% batch_StatDiff_granger_Push;
+Step7_DiffGrangerStat_PE;
 
-%% Figure plotting (*)
-%%% Raw wave analysis %%%
-FigureProcess_raw_PE;
-FigureProcess_raw_DM;
-FigureProcess_raw_Prediction_CC;
-FigureProcess_raw_Prediction_XX;
-%%% ----------------- %%%
+%% Figure plotting (TODO)
+% Figure 1
+Step8_F1_Behavior; % c
 
-%%% GC analysis %%%
-FigureProcess_grangerPre_frequencyBands; % frequency bands
+% Figure 2
+Step8_F2_Prediction_Raw; % a-e,g
+Step8_F2_Prediction_Raw_stat; % f,h
 
-FigureProcess_grangerExample_TFR_PE_CC; % topo of ratio 1 and 1.08 (theta, [0, 100])
-FigureProcess_grangerExample_TFR_PE_XX;
-FigureProcess_grangerStatExample_TFRdiff_PE_CC; % topo of 1.08 minus 1 (theta, [0, 100]), 
-                                                % including permutation test result
-FigureProcess_grangerStatExample_TFRdiff_PE_XX;
-FigureProcess_grangerExample_TFR_Prediction;
+% Figure 3
+Step8_F3_SF4_Prediction_GrangerTFR; % a,b
+Step8_F3_Prediction_Granger_Corr_time; % c
 
-FigureProcess_grangerStat_Prediction_corr_fBands;
-% FigureProcess_grangerStat_Prediction_corr_separateFreq; % higher resolution
+% Figure 4
+Step8_F4_SF6_PE_Raw;
 
-FigureProcess_grangerStat_PE_corr_ratio_fBands; % find out time window
-% FigureProcess_grangerStat_PE_corr_ratio_separateFreq; % higher resolution
-FigureProcess_grangerStat_PE_permTest_topo;
-% FigureProcess_grangerStat_PE_corr_dirs_fBands;
+% Figure 5
+Step8_F5_PE_GrangerTFR_XX; % a,b
+Step8_F5_PE_GrangerTFR_diff_XX; % a
+Step8_F5_SF7_PE_GrangerPermTest; % b
+Step8_F5_SF8_PE_Granger_Corr_ratio; % c
 
-FigureProcess_grangerStat_Push_corr_ratio_fBands;
-%%% ----------- %%%
+% SFigure 1
+% edited with photos
+
+% SFigure 2
+Step8_SF2_Prediction_Raw_ext; % a-c,f
+Step8_SF2_Prediction_Raw_ext_stat; % d,e
+
+% SFigure 3
+Step8_SF3_Prediction_Raw_passive; % a,b
+Step8_SF3_Prediction_Raw_passive_stat; % c
+
+% SFigure 4
+Step8_F3_SF4_Prediction_GrangerTFR;
+
+% SFigure 5
+Step8_SF5_Prediction_GrangerTFR_ext; % a,b
+Step8_SF5_Prediction_Granger_Corr_time_ext; % c
+
+% SFigure 6
+Step8_F4_SF6_PE_Raw;
+
+% SFigure 7
+Step8_F5_SF7_PE_GrangerPermTest;
+
+% SFigure 8
+Step8_F5_SF8_PE_Granger_Corr_ratio;

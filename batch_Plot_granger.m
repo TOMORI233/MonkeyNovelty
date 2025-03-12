@@ -2,15 +2,9 @@ ccc;
 
 %% Path
 % SINGLEPATHs = dir("..\MAT Data\granger result minus base\**\Prediction\**\average\**\*.mat");
-% SINGLEPATHs = dir("..\MAT Data\granger result minus base\**\PE\**\average\**\*.mat");
-% SINGLEPATHs = dir("..\MAT Data\granger result minus base\**\Push\**\average\**\*.mat");
-% SINGLEPATHs = dir("..\MAT Data\granger result minus base\**\DM\**\average\**\*.mat");
+% SINGLEPATHs = dir("..\MAT Data\granger result minus base\**\PE\**\average\**\*.mat");;
 
-% SINGLEPATHs = dir("..\MAT Data\granger result diff\**\PE\**\average\**\*.mat");
-% SINGLEPATHs = dir("..\MAT Data\granger result diff\**\Push\**\average\**\*.mat");
-SINGLEPATHs = dir("..\MAT Data\granger result diff\**\DM\**\average\**\*.mat");
-
-% SINGLEPATHs = dir("..\MAT Data\granger result diff\**\Push\**\combine\**\*.mat");
+SINGLEPATHs = dir("..\MAT Data\granger result diff\**\PE\**\average\**\*.mat");
 
 SINGLEPATHs = arrayfun(@(x) fullfile(x.folder, x.name), SINGLEPATHs, "UniformOutput", false);
 
