@@ -1,7 +1,6 @@
 ccc;
 
 %% Path
-% SINGLEPATHs = dir("..\MAT Data\granger result raw\PE\**\population\**\*Active\**\*.mat");
 SINGLEPATHs = dir("..\MAT Data\granger result raw\PE\**\single\**\*.mat");
 SINGLEPATHs = unique({SINGLEPATHs.folder})';
 SINGLEPATHs(contains(SINGLEPATHs, '\dev\')) = [];

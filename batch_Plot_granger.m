@@ -2,14 +2,16 @@ ccc;
 
 %% Path
 % SINGLEPATHs = dir("..\MAT Data\granger result minus base\**\Prediction\**\average\**\*.mat");
-% SINGLEPATHs = dir("..\MAT Data\granger result minus base\**\PE\**\average\**\*.mat");;
+% SINGLEPATHs = dir("..\MAT Data\granger result minus base\**\PE\**\average\**\*.mat");
+SINGLEPATHs = dir("..\MAT Data\granger result minus base\**\PE\**\average\**\*Passive\*.mat");
 
-SINGLEPATHs = dir("..\MAT Data\granger result diff\**\PE\**\average\**\*.mat");
+% SINGLEPATHs = dir("..\MAT Data\granger result diff\**\PE\**\average\**\*Active\*.mat");
+% SINGLEPATHs = dir("..\MAT Data\granger result diff\**\PE\**\average\**\*Passive\*.mat");
 
 SINGLEPATHs = arrayfun(@(x) fullfile(x.folder, x.name), SINGLEPATHs, "UniformOutput", false);
 
-% FIGUREPATHs = strrep(fileparts(SINGLEPATHs), '\MAT Data\granger result minus base\', '\Figures\granger\');
-FIGUREPATHs = strrep(fileparts(SINGLEPATHs), '\MAT Data\granger result diff\', '\Figures\granger diff\');
+FIGUREPATHs = strrep(fileparts(SINGLEPATHs), '\MAT Data\granger result minus base\', '\Figures\granger\');
+% FIGUREPATHs = strrep(fileparts(SINGLEPATHs), '\MAT Data\granger result diff\', '\Figures\granger diff\');
 
 cellfun(@mkdir, FIGUREPATHs);
 

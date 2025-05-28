@@ -1,6 +1,6 @@
 ccc;
 
-temp = dir("D:\Lab members\XHX\ECOG\MAT Data\**\cc20220520\Behavior.mat");
+temp = dir("D:\Lab members\XHX\ECOG\MAT Data\pre\**\cc20220520\Behavior.mat");
 load(fullfile(temp.folder, temp.name));
 
 figure;

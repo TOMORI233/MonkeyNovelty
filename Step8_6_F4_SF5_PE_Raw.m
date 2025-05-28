@@ -3,7 +3,6 @@ ccc;
 
 % CC
 MATPATHs = dir("..\MAT Data\pre (re-referenced)\single\CC\7-10Freq Active\*\PE Data_*.mat");
-MATPATHs = MATPATHs(1:end - 2);
 exampleChAC = 15;
 exampleChPFC = 24;
 posIndex = [1, 2];
@@ -31,7 +30,7 @@ cellfun(@mkdir, SAVEPATHs);
 run("private\plotConfig.m");
 
 alphaVal = 0.05;
-windowStat = [0, 300];
+windowStat = [0, 350];
 step = 50;
 binSize = 100;
 edges = windowStat(1) + binSize / 2:step:windowStat(2) - binSize / 2;
@@ -41,32 +40,34 @@ tuningFcn = @mean;
 colors = cellfun(@(x) x / 255, {[200 200 200], [0 0 0], [0 0 255], [255 128 0], [255 0 0]}, "UniformOutput", false);
 
 %% Behavior
-bdata = cellfun(@load, BEHAVIORPATHs);
-dRatio = bdata(1).dRatio;
-ratio = cat(2, bdata.ratio);
-RT = cat(2, bdata.RT);
-RT = rowFcn(@(x) cat(1, x{:}), RT, "UniformOutput", false);
-
-figure;
-mSubplot(2, 2, 1);
-plot(1:length(dRatio), ratio, "r.-", "LineWidth", 2, "MarkerSize", 15);
-xticks(1:length(dRatio));
-xticklabels(num2str(dRatio'));
-xlabel("f_{DEV}/f_{STD}");
-ylabel("Ratio of deviant frequency detection");
-for dIndex = 2:length(dRatio)
-    mSubplot(length(dRatio) - 1, 2, 2 * (dIndex - 1), "margin_bottom", 0.35);
-    rasterData.X = num2cell(RT{dIndex - 1});
-    mRaster(rasterData, 30);
-    xlim([0, 600]);
-    xlabel("RT (ms)");
-    yticklabels('');
-    addLines2Axes(gca, struct("X", mean(RT{dIndex - 1}), ...
-        "color", "r", "style", "-", "width", 2));
-    title(['f_{DEV}/f_{STD}=', num2str(dRatio(dIndex)), ' | mean at ', num2str(mean(RT{dIndex - 1})), ' ms']);
-
-    yyaxis(gca, "right")
-    histogram(RT{dIndex - 1}, "BinWidth", 25, "FaceColor", "b", "FaceAlpha", 0.1);
+bdata = cellfun(@load, BEHAVIORPATHs, "ErrorHandler", @mErrorFcn);
+if isstruct(bdata)
+    dRatio = bdata(1).dRatio;
+    ratio = cat(2, bdata.ratio);
+    RT = cat(2, bdata.RT);
+    RT = rowFcn(@(x) cat(1, x{:}), RT, "UniformOutput", false);
+    
+    figure;
+    mSubplot(2, 2, 1);
+    plot(1:length(dRatio), ratio, "r.-", "LineWidth", 2, "MarkerSize", 15);
+    xticks(1:length(dRatio));
+    xticklabels(num2str(dRatio'));
+    xlabel("f_{DEV}/f_{STD}");
+    ylabel("Ratio of deviant frequency detection");
+    for dIndex = 2:length(dRatio)
+        mSubplot(length(dRatio) - 1, 2, 2 * (dIndex - 1), "margin_bottom", 0.35);
+        rasterData.X = num2cell(RT{dIndex - 1});
+        mRaster(rasterData, 30);
+        xlim([0, 600]);
+        xlabel("RT (ms)");
+        yticklabels('');
+        addLines2Axes(gca, struct("X", mean(RT{dIndex - 1}), ...
+            "color", "r", "style", "-", "width", 2));
+        title(['f_{DEV}/f_{STD}=', num2str(dRatio(dIndex)), ' | mean at ', num2str(mean(RT{dIndex - 1})), ' ms']);
+    
+        yyaxis(gca, "right")
+        histogram(RT{dIndex - 1}, "BinWidth", 25, "FaceColor", "b", "FaceAlpha", 0.1);
+    end
 end
 
 %%
@@ -80,7 +81,7 @@ for aIndex = 1:length(AREAs)
     channels = 1:size(trialsECOG{1}, 1);
     t = linspace(window(1), window(2), size(trialsECOG{1}, 2));
 
-    %% raw wave - all channels
+    % raw wave - all channels
     clearvars chData
     for dIndex = 1:length(dRatio)
         trialsECOG_group{dIndex, 1} = trialsECOG(dRatioAll == dRatio(dIndex));
@@ -94,7 +95,7 @@ for aIndex = 1:length(AREAs)
     % scaleAxes("x", [0, 800]);
     % scaleAxes("y", "on", "symOpt", "max");
 
-    %% raw wave - example channel
+    % raw wave - example channel
     exampleCh = eval(['exampleCh', AREAs{aIndex}]);
     chDataTemp = chData;
     chDataTemp = addfield(chDataTemp, "chMean", arrayfun(@(x) x.chMean(exampleCh, :), chData, "UniformOutput", false));
@@ -103,7 +104,7 @@ for aIndex = 1:length(AREAs)
     scaleAxes("x", [0, 800]);
     scaleAxes("y", "on");
 
-    %% raw wave stat
+    % raw wave stat
     if exist(fullfile(SAVEPATHs{1}, ['PE stat_', AREAs{aIndex}, '.mat']), "file")
         load(fullfile(SAVEPATHs{1}, ['PE stat_', AREAs{aIndex}, '.mat']), "stat");
     else
@@ -117,7 +118,7 @@ for aIndex = 1:length(AREAs)
     res_chMean{aIndex, 1} = [t(:), cat(1, chDataTemp.chMean)'];
     res_chMeanStat{aIndex, 1} = [t(stat.mask(exampleCh, :))', ones(sum(stat.mask(exampleCh, :)), 1)];
 
-    % %% tuning
+    % % tuning
     % RM = cell(length(dRatio) - 1, 1);
     % 
     % % subtract by mean of control
@@ -132,7 +133,7 @@ for aIndex = 1:length(AREAs)
     %     RM{dIndex} = temp;
     % end
     % 
-    % %% tuning example
+    % % tuning example
     % plts = autoPlotSize(length(edges));
     % figure;
     % for tIndex = 1:length(edges)
@@ -151,7 +152,7 @@ for aIndex = 1:length(AREAs)
     %           ' | p_{corr}=', num2str(pCORR)]);
     % end
     % 
-    % %% tuning stat
+    % % tuning stat
     % [pKW, rho, pCORR] = deal(nan(length(channels), length(edges)));
     % 
     % figure;
@@ -194,19 +195,21 @@ clearvars ax
 axSig(1) = mSubplot(1, 2, 1, "margins", [0, 0.05, 0, 0], "paddings", [0.05, 0.05, 0.08, 0.05]);
 imagesc("XData", t, "YData", channels, "CData", fAC(chIdxAC, :));
 hold on;
-plot(t(sigTimeIdxAC), channels, "Color", "w", "LineWidth", 2);
+plot(t(sigTimeIdxAC), channels, "Color", "k", "LineWidth", 2);
 set(gca, "XLimitMethod", "tight");
 set(gca, "YLimitMethod", "tight");
 xlim([0, 800]);
 yticks(channels);
 yticklabels(num2str(channels(chIdxAC)'));
-% title('Comparison among frequency ratios (masked) | AC');
+title('Comparison among frequency ratios (masked) | AC');
 ylabel('Ranked channels');
 xlabel('Time from deviant sound onset (ms)');
 mSubplot(2, 2, 1, 0.5, "shape", "square-min", "alignment", "top-left", "margins", [0, 0, 0, 0], "paddings", [0.05, 0.05, 0.08, 0.05]);
-ax1 = plotTopo(mean(fAC(:, t >= windowStat(1) & t <= windowStat(2)), 2), [8, 8], "contourOpt", "off");
-% mColorbar;
-layAx1 = plotLayout(gca, posIndex(1));
+fmaxAC = max(statAC.stat(:, t >= windowStat(1) & t <= windowStat(2)), [], 2);
+fMaskAC = t(temp) < windowStat(2);
+ax1 = plotTopo(fmaxAC, [8, 8], "contourOpt", "on", "contourVal", fMaskAC, "marker", "x");
+mColorbar(ax1);
+layAx1 = plotLayout(ax1, posIndex(1));
 
 % PFC
 maskPFC = statPFC.mask;
@@ -218,49 +221,59 @@ temp = cat(1, temp{:});
 axSig(2) = mSubplot(1, 2, 2, "margins", [0, 0.05, 0, 0], "paddings", [0.05, 0.05, 0.08, 0.05]);
 imagesc("XData", t, "YData", channels, "CData", fPFC(chIdxPFC, :));
 hold on;
-plot(t(sigTimeIdxPFC), channels, "Color", "w", "LineWidth", 2);
+plot(t(sigTimeIdxPFC), channels, "Color", "k", "LineWidth", 2);
 set(gca, "XLimitMethod", "tight");
 set(gca, "YLimitMethod", "tight");
 xlim([0, 800]);
 yticks(channels);
 yticklabels(num2str(channels(chIdxPFC)'));
-% title('PFC');
+title('PFC');
 xlabel('Time from deviant sound onset (ms)');
-% cb = mColorbar;
-% cb.Label.String = '\bf{{\it{F}}-value}';
-% cb.Label.Interpreter = 'latex';
-% cb.Label.FontSize = 12;
-% cb.Label.Rotation = -90;
+cb = mColorbar;
+cb.Label.String = '\bf{{\it{F}}-value}';
+cb.Label.Interpreter = 'latex';
+cb.Label.FontSize = 12;
+cb.Label.Rotation = -90;
 cRange = scaleAxes(axSig, "c", "on", [0, inf]);
 mSubplot(2, 2, 2, 0.5, "shape", "square-min", "alignment", "top-left", "margins", [0, 0, 0, 0], "paddings", [0.05, 0.05, 0.08, 0.05]);
-ax2 = plotTopo(mean(fPFC(:, t >= windowStat(1) & t <= windowStat(2)), 2), [8, 8], "contourOpt", "off");
+fmaxPFC = max(statPFC.stat(:, t >= windowStat(1) & t <= windowStat(2)), [], 2);
+fMaskPFC = t(temp) < windowStat(2);
+ax2 = plotTopo(fmaxPFC, [8, 8], "contourOpt", "on", "contourVal", fMaskPFC, "marker", "x");
 cRangeTopo = scaleAxes([ax1, ax2], "c", "on", "ignoreInvisible", false);
-% mColorbar;
+mColorbar;
 layAx2 = plotLayout(gca, posIndex(2));
 
-arrayfun(@(x) colormap(x, 'jet'), [axSig, ax1, ax2])
+% arrayfun(@(x) colormap(x, 'jet'), [axSig, ax1, ax2]);
 
-set(axSig, "Visible", "off");
+cm = colormap(slanCM('YlOrRd'));
+arrayfun(@(x) colormap(x, cm), [ax1, ax2]);
+cm(1, :, :) = [1, 1, 1];
+arrayfun(@(x) colormap(x, cm), axSig);
 
-exportgraphics(axSig(1), ['..\Figures\granger final output\', MONKEY, '\PE F-value AC.jpg'], 'Resolution', 600);
-exportgraphics(axSig(2), ['..\Figures\granger final output\', MONKEY, '\PE F-value PFC.jpg'], 'Resolution', 600);
+save(['PE ', MONKEY, '.mat'], "fmaxAC", "fmaxPFC", "fMaskAC", "fMaskPFC");
+
+hideAxesExceptBox(axSig);
+
+mExportgraphics(axSig(1), ['..\Figures\granger final output\', MONKEY, '\PE F-value AC.jpg'], 'Resolution', 600);
+mExportgraphics(axSig(2), ['..\Figures\granger final output\', MONKEY, '\PE F-value PFC.jpg'], 'Resolution', 600);
 mExportgraphics([ax1, layAx1], ['..\Figures\granger final output\', MONKEY, '\PE F-value topo AC.jpg'], 'Resolution', 900);
 mExportgraphics([ax2, layAx2], ['..\Figures\granger final output\', MONKEY, '\PE F-value topo PFC.jpg'], 'Resolution', 900);
-exportcolorbar(cRangeTopo, ['..\Figures\granger final output\', MONKEY, '\PE F-value topo colorbar.jpg']);
-exportcolorbar(cRange, ['..\Figures\granger final output\', MONKEY, '\PE F-value colorbar.jpg']);
+exportcolorbar(cRangeTopo, ['..\Figures\granger final output\', MONKEY, '\PE F-value topo colorbar.jpg'], cm);
+exportcolorbar(cRange, ['..\Figures\granger final output\', MONKEY, '\PE F-value colorbar.jpg'], cm);
 
 %% Sig time hist
 figure;
 mSubplot(1,1,1);
 X = [t(sigTimeIdxAC); t(sigTimeIdxPFC)];
 mHistogram(X, "BinWidth", 25, "FaceColor", {'r', 'b'}, "DisplayName", {'AC', 'PFC'});
-[~, p] = ttest2(X(1, X(1, :) < 500), X(2, X(2, :) < 500));
+xlim([0, 500]);
+[~, p] = ttest2(X(1, X(1, :) <= windowStat(2)), X(2, X(2, :) <= windowStat(2)));
 X';
 
 %% F value hist
 figure;
 tIdx = t >= windowStat(1) & t <= windowStat(2);
-X = [mean(fAC(:, tIdx), 2)'; mean(fPFC(:, tIdx), 2)'];
+X = [max(fAC(:, tIdx), [], 2)'; max(fPFC(:, tIdx), [], 2)'];
 X = rowFcn(@(x) x(x > 0)', X, "UniformOutput", false);
 mHistogram(X, "FaceColor", {'r', 'b'}, "DisplayName", {'AC', 'PFC'});
 % [~, p] = ttest2(X{1}, X{2});

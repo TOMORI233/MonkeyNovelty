@@ -4,7 +4,8 @@ clear; clc;
 % SINGLEPATHs = dir("..\MAT Data\granger result minus base\PE\1\average\CC\*Active\grangerres.mat");
 % SINGLEPATHs = dir("..\MAT Data\granger result minus base\PE\1.08\average\CC\*Active\grangerres.mat");
 
-SINGLEPATHs = dir("..\MAT Data\granger result diff\PE\1.08\average\CC\*Active\grangerres.mat");
+% SINGLEPATHs = dir("..\MAT Data\granger result diff\PE\1.08\average\CC\*Active\grangerres.mat");
+SINGLEPATHs = dir("..\MAT Data\granger result diff\PE\1.08\average\CC\*Passive\grangerres.mat");
 
 SINGLEPATHs = arrayfun(@(x) fullfile(x.folder, x.name), SINGLEPATHs, "UniformOutput", false);
 
@@ -66,7 +67,7 @@ for sIndex = 1:length(SINGLEPATHs)
     
     scaleAxes(mAxes1, "x", [0, 600]);
     scaleAxes(mAxes1, "y", [min(cat(2, fRanges{:})), max(cat(2, fRanges{:}))]);
-    scaleAxes(mAxes1, "c", "off", "symOpt", "positive");
+    scaleAxes(mAxes1, "c", "on", "symOpt", "positive", "autoTh", 0);
     scaleAxes(mAxes2, "x", [min(cat(2, fRanges{:})), max(cat(2, fRanges{:}))]);
 
     dirs = strrep(dirs, '|', 'topo');

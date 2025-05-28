@@ -1,10 +1,11 @@
 clear; clc;
 
 %% Paths
-DIFFPATHs = dir("..\MAT Data\granger result diff\PE\**\average\**\grangerres.mat");
+DIFFPATHs = dir("..\MAT Data\granger result diff\PE\**\average\**\*Active\grangerres.mat");
 DIFFPATHs = arrayfun(@(x) fullfile(x.folder, x.name), DIFFPATHs, "UniformOutput", false);
 DIFFPATHs(contains(DIFFPATHs, '\PE\dev\')) = [];
 DIFFPATHs(1:2) = []; % maintain 1.04, 1.06 and 1.08
+% DIFFPATHs(1:4) = []; % maintain 1.06 and 1.08
 
 %% Params
 alphaVal = 0.05;
@@ -95,19 +96,18 @@ for mIndex = 1:length(monkeyIDs)
     for dIndex = 1:nDir
         for fIndex = 1:nFreq
             ax(fIndex, dIndex, mIndex) = mSubplot(length(dirNames), nFreq, nFreq * (dIndex - 1) + fIndex, "shape", "square-min", "margin_top", 0.2);
+            hold(ax(fIndex, dIndex, mIndex), "on");
             temp = squeeze(mean(rho(:, :, fIndex, dIndex, :, mIndex), 5));
             imagesc("XData", edges, "YData", edges, "CData", temp);
             
             % significant in one monkey
             [Y, X] = find(squeeze(all(mask(:, :, fIndex, dIndex, :, mIndex), 5)) & ~maskBoth(:, :, fIndex, dIndex));
-            arrayfun(@(x, y) text(edges(x), edges(y), '●', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'Color', 'w', 'FontSize', 8), X, Y);
+            arrayfun(@(x, y) plot(edges(x), edges(y), "Marker", "o", "MarkerFaceColor", "w", "MarkerEdgeColor", "k", "MarkerSize", 6), X, Y);
 
             % significant in both monkeys
             [Y, X] = find(maskBoth(:, :, fIndex, dIndex));
-            arrayfun(@(x, y) text(edges(x), edges(y), '★', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'Color', 'w', 'FontSize', 10), X, Y);
+            arrayfun(@(x, y) plot(edges(x), edges(y), "Marker", "pentagram", "MarkerFaceColor", "w", "MarkerEdgeColor", "k", "MarkerSize", 12), X, Y);
             
-            % colormap(mColormap);
-            colormap('jet');
             set(gca, "XLimitMethod", "tight");
             set(gca, "YLimitMethod", "tight");
             if dIndex == 1
@@ -119,7 +119,8 @@ for mIndex = 1:length(monkeyIDs)
         end
     end
 
-    cRange(mIndex, :) = scaleAxes("c", "off", "symOpt", "max");
+    cRange(mIndex, :) = scaleAxes("c", "off", "cutoffRange", [0, inf]);
+    colormap(slanCM('YlOrRd'));
 
     % cb = colorbar("Position", [0.95, 0.1, 0.01, 0.8]);
     % cb.Label.String = 'Spearman''s \rho';
@@ -130,9 +131,9 @@ for mIndex = 1:length(monkeyIDs)
 
     addTitle2Fig(['Predictive error | ', MONKEYs{mIndex}], "FontSize", 14, "FontWeight", "bold");
 
-    temp = ['..\Figures\granger final output\', MONKEYs{mIndex}, '\PE GC corr.jpg'];
-    mkdir(fileparts(temp));
-    mPrint(gcf, temp, "-djpeg", "-r600");
+    % temp = ['..\Figures\granger final output\', MONKEYs{mIndex}, '\PE GC corr.jpg'];
+    % mkdir(fileparts(temp));
+    % mPrint(gcf, temp, "-djpeg", "-r600");
 end
 
 %% 
@@ -149,5 +150,5 @@ end
 
 % export colorbar
 for mIndex = 1:length(MONKEYs)
-    exportcolorbar(cRange(mIndex, :), ['..\Figures\granger final output\', MONKEYs{mIndex}, 'PE sigtime colorbar.jpg'], mColormap);
+    exportcolorbar(cRange(mIndex, :), ['..\Figures\granger final output\', MONKEYs{mIndex}, '\PE\granger\PE sigtime colorbar.jpg'], slanCM('YlOrRd'));
 end

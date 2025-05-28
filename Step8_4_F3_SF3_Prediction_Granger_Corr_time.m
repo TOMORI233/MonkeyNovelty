@@ -1,16 +1,10 @@
 clear; clc;
 
 %% 
-% 700
-% GRANGERPATHs = dir("..\MAT Data\granger result minus base (ext)\Prediction\**\single\**\*Active\cc20220908\grangerres.mat");
-
-% 400
-% GRANGERPATHs = dir("..\MAT Data\granger result minus base (ext)\Prediction\**\single\**\*Active\cc20221019\grangerres.mat");
-% GRANGERPATHs = dir("..\MAT Data\granger result minus base (ext)\Prediction\**\single\XX\7-10Freq Active\xx20221017\grangerres.mat");
-GRANGERPATHs = dir("..\MAT Data\granger result minus base (ext)\Prediction\**\single\XX\7-10Freq Active\xx20221018\grangerres.mat");
+GRANGERPATHs = dir("..\MAT Data\granger result minus base\Prediction\**\average\**\*Active\grangerres.mat");
 
 GRANGERPATHs = arrayfun(@(x) fullfile(x.folder, x.name), GRANGERPATHs, "UniformOutput", false);
-[~, temp] = cellfun(@(x) getLastDirPath(x, 5), GRANGERPATHs, "UniformOutput", false);
+[~, temp] = cellfun(@(x) getLastDirPath(x, 4), GRANGERPATHs, "UniformOutput", false);
 nSTDs = cellfun(@(x) str2double(x{1}), temp);
 
 %% 
@@ -26,11 +20,10 @@ for index = 1:length(GRANGERPATHs)
 end
 
 % abort stdNum=10
-data([1, 2]) = [];
-nSTDs([1, 2]) = []; 
+% data([1, 2]) = [];
+% nSTDs([1, 2]) = []; 
 
 ISI = data(1).ISI;
-fRanges{1} = 1000 / ISI + [-0.2, 0.2];
 
 binSize = 100; % ms
 step = 100; % ms
@@ -128,7 +121,8 @@ for mIndex = 1:length(monkeyIDs)
             mask_neg = rowFcn(@(x) fdr_bh(x, alphaVal, 'pdep'), pTemp_neg, "UniformOutput", false);
             mask_neg = all(cat(1, mask_neg{:})', 2);
 
-            mask = mask_pos | mask_neg;
+            % mask = mask_pos | mask_neg;
+            mask = mask_pos;
 
             % exclude bad channels
             % if endsWith(dirNames{dIndex}, "AC")
@@ -138,8 +132,10 @@ for mIndex = 1:length(monkeyIDs)
             % end
             % mask = mask & ismember(channels, chs)';
 
-            plotTopo(temp, [8, 8], "contourVal", mask, "contourTh", 0.4);
-            % plotTopo(temp, [8, 8], "contourOpt", "off");
+            plotTopo(mAxes(dIndex, fIndex, mIndex), temp, [8, 8], "contourVal", mask, "contourTh", 0.4, "marker", "x");
+            % plotTopo(mAxes(dIndex, fIndex, mIndex), temp, [8, 8], "contourOpt", "off");
+
+            colormap(mAxes(dIndex, fIndex, mIndex), flipud(slanCM('RdYlBu')));
 
             % if dIndex == 1
             %     title(fBands{fIndex}, "FontSize", 14, "FontWeight", "bold");
@@ -165,15 +161,17 @@ end
 
 %% 
 % setAxes(mAxes(:), "Visible", "off");
-for mIndex = 1:length(monkeyIDs)
+for mIndex = 1:length(MONKEYs)
     for dIndex = 1:length(dirs)
         for fIndex = 1:length(fBands)
             mExportgraphics([mAxes(dIndex, fIndex, mIndex), layoutAxes(dIndex, fIndex, mIndex)], ...
-                ['..\Figures\granger final output\', MONKEYs{monkeyIDs(mIndex)}, '\Prediction\granger\Prediction ', dirNames{dIndex}, '-', num2str(fIndex), '(', num2str(ISI), ').jpg'], ...
+                ['..\Figures\granger final output\', MONKEYs{mIndex}, '\Prediction\granger\Prediction ', dirNames{dIndex}, '-', num2str(fIndex), '.jpg'], ...
                 "Resolution", 600);
         end
     end
 end
+
+exportcolorbar([-1, 1], ['..\Figures\granger final output\Prediction corr colorbar.jpg'], flipud(slanCM('RdYlBu')));
 
 %%
 edges = ISI * (order_selected - 1):step:ISI * (min(nSTDs) - 1);

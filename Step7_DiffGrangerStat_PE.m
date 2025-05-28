@@ -3,7 +3,8 @@ clear; clc;
 
 SINGLEPATHs = dir("..\MAT Data\granger result minus base\PE\**\average\**\*.mat");
 SINGLEPATHs = unique({SINGLEPATHs.folder})';
-SINGLEPATHs = SINGLEPATHs(contains(SINGLEPATHs, 'Active'));
+% SINGLEPATHs = SINGLEPATHs(contains(SINGLEPATHs, 'Active'));
+% SINGLEPATHs = SINGLEPATHs(contains(SINGLEPATHs, 'Passive'));
 
 %% Params
 nperm = 1e3;
@@ -32,9 +33,9 @@ for mIndex = 1:length(MONKEYs)
         DIFFPATH = replace(GRANGERPATHsDEV{dIndex}, '\granger result minus base\', '\granger result diff\');
         mkdir(DIFFPATH);
 
-        if exist(fullfile(STATPATH, "grangerstat.mat"), "file") && exist(fullfile(DIFFPATH, "grangerres.mat"), "file")
-            continue;
-        end
+        % if exist(fullfile(STATPATH, "grangerstat.mat"), "file") && exist(fullfile(DIFFPATH, "grangerres.mat"), "file")
+        %     continue;
+        % end
 
         dataDEV = load(fullfile(GRANGERPATHsDEV{dIndex}, "grangerres.mat"));
         dataSTD = load(fullfile(GRANGERPATHsSTD{dIndex}, "grangerres.mat"));
@@ -51,9 +52,9 @@ for mIndex = 1:length(MONKEYs)
             save(fullfile(DIFFPATH, "grangerres.mat"), varNames{:}, "-v7.3")
         end
 
-        if exist(fullfile(STATPATH, "grangerstat.mat"), "file")
-            continue;
-        end
+        % if exist(fullfile(STATPATH, "grangerstat.mat"), "file")
+        %     continue;
+        % end
 
         tRanges = [tRanges; windowStat];
         tIdx = cellfun(@(x) find(t >= x(1), 1):find(t >= x(2), 1), tRanges, "UniformOutput", false);
@@ -71,7 +72,6 @@ for mIndex = 1:length(MONKEYs)
         grangerspctrmDEV = cat(3, grangerspctrmDEV{:});
 
         nFreq = length(fIdx);
-        % nFreq = length(f);
         nTime = length(tIdx);
 
         varNames = fieldnames(dataDEV);
@@ -114,8 +114,9 @@ for mIndex = 1:length(MONKEYs)
                 data2 = cellfun(@squeeze, num2cell(data2, [2, 3]), "UniformOutput", false);
 
                 cfg = [];
-                cfg.tail = -1; % right
-                cfg.clustertail = -1;
+                cfg.tail = 1; % right
+                cfg.clustertail = 1;
+                cfg.neighbours = mPrepareNeighbours(1:nCh, eval(['topoSize', topos{dirIndex}]), "orthogonal");
                 stat = CBPT(cfg, data1, data2);
                 p{dirIndex}(cIndex, :, :) = stat.prob;
             end

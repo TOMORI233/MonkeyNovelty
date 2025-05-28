@@ -1,8 +1,11 @@
 ccc;
 
 %% Path
-% SINGLEPATHs = dir("..\MAT Data\granger result minus base\Prediction\9\average\CC\7-10Freq Active\grangerres.mat");
-SINGLEPATHs = dir("..\MAT Data\granger result minus base\Prediction\8\average\XX\7-10Freq Active\grangerres.mat");
+% SINGLEPATHs = dir("..\MAT Data\granger result minus base\Prediction\9\average\CC\7-10Freq Passive\grangerres.mat");
+% SINGLEPATHs = dir("..\MAT Data\granger result minus base\Prediction\8\average\CC\7-10Freq Passive\grangerres.mat");
+
+SINGLEPATHs = dir("..\MAT Data\granger result minus base\Prediction\9\average\XX\7-10Freq Passive\grangerres.mat");
+
 SINGLEPATHs = arrayfun(@(x) fullfile(x.folder, x.name), SINGLEPATHs, "UniformOutput", false);
 
 %% Params
@@ -19,6 +22,7 @@ for sIndex = 1:length(SINGLEPATHs)
     fIdx = cellfun(@(x) unique(dsearchn(f, x')), fRanges, "UniformOutput", false);
     fIdx = cellfun(@(x) x(1):x(end), fIdx, "UniformOutput", false);
 
+    % fIdx_show = find(f <= 70, 1):find(f <= 0.5, 1) - 1;
     fIdx_show = find(f <= 70, 1):length(f) - 1;
     tIdx_show = t >= ISI * (3 - 1) & t <= ISI * 6;
     
@@ -44,13 +48,14 @@ for sIndex = 1:length(SINGLEPATHs)
         tuning{dIndex} = cat(1, tuning{dIndex}{:});
 
         ax(dIndex) = mSubplot(2, 2, dIndex, "shape", "square-min", "padding_bottom", 0.05, "padding_top", 0.03);
-        imagesc("XData", t(tIdx_show), "YData", f(fIdx_show), "CData", temp(fIdx_show, tIdx_show));
-        set(gca, "XLimitMethod", "tight");
-        set(gca, "YLimitMethod", "tight");
-        set(gca, "YScale", "log");
+        imagesc(ax(dIndex), "XData", t(tIdx_show), "YData", f(fIdx_show), "CData", temp(fIdx_show, tIdx_show));
+        colormap(ax(dIndex), 'jet');
+        set(ax(dIndex), "XLimitMethod", "tight");
+        set(ax(dIndex), "YLimitMethod", "tight");
+        set(ax(dIndex), "YScale", "log");
         addLines2Axes(ax(dIndex), struct("Y", 1000 / ISI, "color", "w", "width", 2));
-        yticks([0, 2.^(-1:nextpow2(max(f(fIdx_show))) - 1)]);
-        title(dirs{dIndex});
+        yticks(ax(dIndex), [0, 2.^(-1:nextpow2(max(f(fIdx_show))) - 1)]);
+        title(ax(dIndex), dirs{dIndex});
 
         sz = get(gca, "Position");
         axes("Position", [sz(1) + sz(3), sz(2), 0.08, sz(4)]);
@@ -71,15 +76,14 @@ for sIndex = 1:length(SINGLEPATHs)
         % plotLayout(gca, 2 * (monkeyID - 1) + 2 - mod(dIndex, 2)');
     end
 
-    colormap('jet');
     cb = colorbar(ax(end), "Position", [0.95, sz(2), 0.01, 0.8]);
     cb.Label.String = '\DeltaGC';
     cb.Label.FontSize = 12;
     cb.Label.FontWeight = 'bold';
     cb.Label.Rotation = -90;
     cb.Label.VerticalAlignment = 'bottom';
-    scaleAxes(ax, "c", "off", "ignoreInvisible", true);
-    mPrint(gcf, "..\Figures\granger final output\CC\Prediction granger average.jpg", "-djpeg", "-r600");
+    cRange = scaleAxes(ax, "c", "off", "ignoreInvisible", true);
+    % mPrint(gcf, "..\Figures\granger final output\CC\Prediction granger average.jpg", "-djpeg", "-r600");
 
     figure;
     for fIndex = 1:length(fIdx)
@@ -95,6 +99,16 @@ for sIndex = 1:length(SINGLEPATHs)
     end
     scaleAxes("y");
 end
+
+%% 
+[~, ~, MONKEY] = getLastDirPath(SINGLEPATHs{1}, 2);
+setAxes(ax(:), "Visible", "off");
+for dIndex = 1:length(dirs)
+    mExportgraphics(ax(dIndex), ...
+        ['..\Figures\granger final output\', MONKEY, '\Prediction\granger\Prediction TFR ', dirNames{dIndex}, ' passive.jpg'], ...
+        "Resolution", 600);
+end
+exportcolorbar(cRange, ['..\Figures\granger final output\', MONKEY, '\Prediction\granger\Prediction TFR colorbar passive.jpg'], 'jet');
 
 %% 
 [t(:), tuning{1}'];

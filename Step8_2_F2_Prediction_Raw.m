@@ -1,7 +1,7 @@
 ccc;
 
 %% Settings
-% CC
+% % CC
 % MONKEY = 'CC';
 % exampleChAC = 1;
 % exampleChPFC = 22;
@@ -12,19 +12,20 @@ ccc;
 % XX
 MONKEY = 'XX';
 exampleChAC = 27;  % positive
-exampleChPFC = 50; % positive
+exampleChPFC = 47; % positive
 exampleChAC_neg = 40;  % negative
 exampleChPFC_neg = 32; % negative
 posIndex = [3, 4];
 
 %% Paths
-RAWPATHsAC  = dir(['..\MAT Data\pre (re-referenced)\single\', MONKEY, '\7-10Freq Passive\**\Prediction Data_AC.mat' ]);
-RAWPATHsPFC = dir(['..\MAT Data\pre (re-referenced)\single\', MONKEY, '\7-10Freq Passive\**\Prediction Data_PFC.mat']);
+RAWPATHsAC  = dir(['..\MAT Data\pre (re-referenced)\single\', MONKEY, '\7-10Freq Active\**\Prediction Data_AC.mat' ]);
+RAWPATHsPFC = dir(['..\MAT Data\pre (re-referenced)\single\', MONKEY, '\7-10Freq Active\**\Prediction Data_PFC.mat']);
 
-RAWPATHsAC = arrayfun(@(x) fullfile(x.folder, x.name), RAWPATHsAC, "UniformOutput", false);
+RAWPATHsAC  = arrayfun(@(x) fullfile(x.folder, x.name), RAWPATHsAC, "UniformOutput", false);
 RAWPATHsPFC = arrayfun(@(x) fullfile(x.folder, x.name), RAWPATHsPFC, "UniformOutput", false);
 
 OUTPUTPATH = ['..\Figures\granger final output\', MONKEY, '\Prediction\raw\'];
+mkdir(OUTPUTPATH);
 
 %% Params
 run("private\plotConfig.m");
@@ -37,7 +38,7 @@ step = 100; % ms
 binSize = 100; % ms
 
 % for tuning correlation
-% order_selected = 2:5;
+% order_selected = 2:4;
 order_selected = 5:9;
 windowTuning = [0, 300]; % ms
 ncmb = 5;
@@ -62,7 +63,7 @@ colors = [{'k'};...
           flip(generateGradientColors(4, 'b', 0.2)); ...
           generateGradientColors(4, 'r', 0.2)];
 
-%% 
+%% Smooth
 [trialsECOG_stdNum_AC, trialsECOG_stdNum_PFC] = deal(cell(length(nSTDs), 1));
 for nIndex = 1:length(nSTDs)
     trialsECOG_stdNum_AC{nIndex} = cutData(trialsECOG_AC([trialAll.stdNum] == nSTDs(nIndex)), windowP, [0, ISI * nSTDs(nIndex)]);
@@ -100,10 +101,33 @@ plotTFA(cwtresAC0, f, coi, window, 'AC');
 scaleAxes("y", [-inf, fRange(2)]);
 scaleAxes("c", "on");
 % example channel
+FigTFR_ref = plotTFA(cwtresAC0, f, coi, window, 'AC', [1, 1], exampleChAC);
+addLines2Axes(struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 1, "color", "w"));
+addLines2Axes(struct("Y", num2cell(2.^(-1:nextpow2(fRange(2)) - 1)'), "width", 1, "color", "w"));
+scaleAxes("y", [-inf, fRange(2)]);
+set(gca, "Visible", "off");
+colorbar(gca, "off");
+exportgraphics(FigTFR_ref, fullfile(OUTPUTPATH, 'Prediction raw TFR example ref.jpg'), "Resolution", 600);
+
 FigTFR_AC = plotTFA(cwtresAC0, f, coi, window, 'AC', [1, 1], exampleChAC);
 addLines2Axes(struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 3, "color", "w"));
+addLines2Axes(struct("Y", 1000 / ISI, "width", 3, "color", "w"));
 scaleAxes("y", [-inf, fRange(2)]);
-scaleAxes("c", "on");
+cRange = scaleAxes("c", "on");
+set(gca, "Visible", "off");
+colorbar(gca, "off");
+% exportgraphics(FigTFR_AC, fullfile(OUTPUTPATH, ['Prediction raw TFR example AC CH-', num2str(exampleChAC), '.jpg']), "Resolution", 600);
+% exportcolorbar(cRange, fullfile(OUTPUTPATH, ['Prediction raw TFR example AC CH-', num2str(exampleChAC), ' colorbar.jpg']))
+
+FigTFR_AC_neg = plotTFA(cwtresAC0, f, coi, window, 'AC', [1, 1], exampleChAC_neg);
+addLines2Axes(struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 3, "color", "w"));
+addLines2Axes(struct("Y", 1000 / ISI, "width", 3, "color", "w"));
+scaleAxes("y", [-inf, fRange(2)]);
+cRange = scaleAxes("c", "on");
+set(gca, "Visible", "off");
+colorbar(gca, "off");
+% exportgraphics(FigTFR_AC_neg, fullfile(OUTPUTPATH, ['Prediction raw TFR example AC CH-', num2str(exampleChAC_neg), '.jpg']), "Resolution", 600);
+% exportcolorbar(cRange, fullfile(OUTPUTPATH, ['Prediction raw TFR example AC CH-', num2str(exampleChAC_neg), ' colorbar.jpg']))
 
 % PFC
 temp = arrayfun(@(x) cutData(trialsECOG_PFC([trialAll.stdNum] == x), windowP, [0, ISI * x]), nSTDs, "UniformOutput", false);
@@ -118,10 +142,25 @@ plotTFA(cwtresPFC0, f, coi, window, 'PFC');
 scaleAxes("y", [-inf, fRange(2)]);
 scaleAxes("c", "on");
 % example channel
-FigTFR_PFC = plotTFA(cwtresPFC0, f, coi, window, 'PFC', [1, 1], exampleChPFC);
+FigTFR_PFC = plotTFA(cwtresPFC0, f, [], window, 'PFC', [1, 1], exampleChPFC);
 addLines2Axes(struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 3, "color", "w"));
+addLines2Axes(struct("Y", 1000 / ISI, "width", 3, "color", "w"));
 scaleAxes("y", [-inf, fRange(2)]);
-scaleAxes("c", "on");
+cRange = scaleAxes("c", "on");
+set(gca, "Visible", "off");
+colorbar(gca, "off");
+exportgraphics(FigTFR_PFC, fullfile(OUTPUTPATH, ['Prediction raw TFR example PFC CH-', num2str(exampleChPFC), '.jpg']), "Resolution", 600);
+exportcolorbar(cRange, fullfile(OUTPUTPATH, ['Prediction raw TFR example PFC CH-', num2str(exampleChPFC), ' colorbar.jpg']))
+
+FigTFR_PFC_neg = plotTFA(cwtresPFC0, f, coi, window, 'PFC', [1, 1], exampleChPFC_neg);
+addLines2Axes(struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 3, "color", "w"));
+addLines2Axes(struct("Y", 1000 / ISI, "width", 3, "color", "w"));
+scaleAxes("y", [-inf, fRange(2)]);
+cRange = scaleAxes("c", "on");
+% set(gca, "Visible", "off");
+% colorbar(gca, "off");
+% exportgraphics(FigTFR_PFC_neg, fullfile(OUTPUTPATH, ['Prediction raw TFR example PFC CH-', num2str(exampleChPFC_neg), '.jpg']), "Resolution", 600);
+% exportcolorbar(cRange, fullfile(OUTPUTPATH, ['Prediction raw TFR example PFC CH-', num2str(exampleChPFC_neg), ' colorbar.jpg']))
 
 %% Prediction tuning - raw
 % segment
@@ -152,16 +191,15 @@ chDataPFC = struct("chMean", waveMean_PFC, "chErr", waveSE_PFC, "color", colors,
 plotRawWaveMulti(chDataAC, [0, ISI], 'AC', [1, 1], exampleChAC);
 plotRawWaveMulti(chDataPFC, [0, ISI], 'PFC', [1, 1], exampleChPFC);
 
-[linspace(0, ISI, size(trialsECOG_single_AC{1}{1}, 2))', catcell(arrayfun(@(x) x.chMean(40, :)', chDataAC, "UniformOutput", false), 2)];
+[linspace(0, ISI, size(trialsECOG_single_AC{1}{1}, 2))', catcell(arrayfun(@(x) x.chMean(exampleChAC_neg, :)', chDataAC, "UniformOutput", false), 2)];
+[linspace(0, ISI, size(trialsECOG_single_AC{1}{1}, 2))', catcell(arrayfun(@(x) x.chMean(exampleChPFC, :)', chDataPFC, "UniformOutput", false), 2)];
 
 %% 
-% tuningMeanAC = cellfun(@(x) mean(abs(cutData(x, [0, ISI], windowTuning)), 2), waveMean_AC, "UniformOutput", false);
-tuningMeanAC = cellfun(@(x) rms(cutData(x, [0, ISI], windowTuning), 2), waveMean_AC, "UniformOutput", false);
+tuningMeanAC = cellfun(@(x) mean(abs(cutData(x, [0, ISI], windowTuning)), 2), waveMean_AC, "UniformOutput", false);
 tuningMeanAC = cat(2, tuningMeanAC{:});
 tuningErrAC = cellfun(@(x) SE(abs(cutData(x, [0, ISI], windowTuning)), 2), waveMean_AC, "UniformOutput", false);
 tuningErrAC = cat(2, tuningErrAC{:});
-% tuningMeanPFC = cellfun(@(x) mean(abs(cutData(x, [0, ISI], windowTuning)), 2), waveMean_PFC, "UniformOutput", false);
-tuningMeanPFC = cellfun(@(x) rms(cutData(x, [0, ISI], windowTuning), 2), waveMean_PFC, "UniformOutput", false);
+tuningMeanPFC = cellfun(@(x) mean(abs(cutData(x, [0, ISI], windowTuning)), 2), waveMean_PFC, "UniformOutput", false);
 tuningMeanPFC = cat(2, tuningMeanPFC{:});
 tuningErrPFC = cellfun(@(x) SE(abs(cutData(x, [0, ISI], windowTuning)), 2), waveMean_PFC, "UniformOutput", false);
 tuningErrPFC = cat(2, tuningErrPFC{:});
@@ -230,11 +268,12 @@ for fIndex = 1:length(foi)
     mSubplot(2, length(foi), fIndex, "shape", "square-min");
     % ax1(fIndex) = plotTopo(vAC, "contourVal", fdr_bh(pAC{fIndex}, alphaVal, 'pdep'));
     ax1(fIndex) = plotTopo(vAC, "contourOpt", "off");
+    colormap(ax1(fIndex), flipud(slanCM('RdYlBu')));
     layAx1(fIndex) = plotLayout(ax1(fIndex), posIndex(1));
     mSubplot(2, length(foi), length(foi) + fIndex, "shape", "square-min");
     % ax2(fIndex) = plotTopo(vPFC, "contourVal", fdr_bh(pPFC{fIndex}, alphaVal, 'pdep'));
     ax2(fIndex) = plotTopo(vPFC, "contourOpt", "off");
-    % mColorbar;
+    colormap(ax2(fIndex), flipud(slanCM('RdYlBu')));
     layAx2(fIndex) = plotLayout(ax2(fIndex), posIndex(2));
 
     cwtresAC = squeeze(mean(cwtresAC0(:, fIdx, :), 2));
@@ -253,17 +292,17 @@ for fIndex = 1:length(foi)
     
 end
 % scaleAxes(ax0, "y");
-cRange = scaleAxes([ax1, ax2], "c", "off", "symOpt", "max", "ignoreInvisible", true);
+cRange = scaleAxes([ax1, ax2], "c", "on", "symOpt", "max", "ignoreInvisible", true);
 
-save(['Prediction Passive ', MONKEY, '.mat'], "res_pw_fBand", "t", "rhoAC", "rhoPFC", "pAC", "pPFC", "p_fit_AC", "p_fit_PFC", "tIdx");
+save(['Prediction ', MONKEY, '.mat'], "res_pw_fBand", "t", "rhoAC", "rhoPFC", "pAC", "pPFC", "p_fit_AC", "p_fit_PFC", "tIdx", "tuningSlopeAC", "tuningSlopePFC");
 
-%%
-mExportgraphics([ax1(1), layAx1(1)], fullfile(OUTPUTPATH, 'Prediction tuning topo AC Passive.jpg'), 'Resolution', 600);
-mExportgraphics([ax2(1), layAx2(1)], fullfile(OUTPUTPATH, 'Prediction tuning topo PFC Passive.jpg'), 'Resolution', 600);
-exportcolorbar(cRange, fullfile(OUTPUTPATH, 'Prediction tuning topo Passive colorbar.jpg'), mColormap);
-exportgraphics(FigTFR_AC, fullfile(OUTPUTPATH, 'Prediction example TFR AC Passive.jpg'), 'Resolution', 600);
-exportgraphics(FigTFR_PFC, fullfile(OUTPUTPATH, 'Prediction example TFR PFC Passive.jpg'), 'Resolution', 600);
+%% 
+mExportgraphics([ax1(1), layAx1(1)], fullfile(OUTPUTPATH, 'Prediction tuning topo AC.jpg'), 'Resolution', 600);
+mExportgraphics([ax2(1), layAx2(1)], fullfile(OUTPUTPATH, 'Prediction tuning topo PFC.jpg'), 'Resolution', 600);
+exportcolorbar(cRange, fullfile(OUTPUTPATH, 'Prediction tuning topo colorbar.jpg'), flipud(slanCM('RdYlBu')));
 
 %% 
 res_example_chMeanAC = [t(:), chMeanAC(exampleChAC, :)'];
 res_example_chMeanPFC = [t(:), chMeanPFC(exampleChPFC, :)'];
+res_example_chMeanAC_neg = [t(:), chMeanAC(exampleChAC_neg, :)'];
+res_example_chMeanPFC_neg = [t(:), chMeanPFC(exampleChPFC_neg, :)'];

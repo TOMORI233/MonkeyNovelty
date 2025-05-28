@@ -2,26 +2,26 @@ ccc;
 
 %% Settings
 % CC
-% MONKEY = 'CC';
-% % dayStr = 'cc20220908'; % ISI 700
-% % exampleChAC = 1;  % ISI 700
-% % exampleChPFC = 4; % ISI 700
-% dayStr = 'cc20221019'; % ISI 400
-% exampleChAC = 6;   % ISI 400
-% exampleChPFC = 17; % ISI 400
-% posIndex = [1, 2];
-% RAWPATHsAC  = dir(['..\MAT Data\pre (re-referenced ext)\single\', MONKEY, '\7-10Freq Active\', dayStr, '\Prediction Data_AC.mat' ]);
-% RAWPATHsPFC = dir(['..\MAT Data\pre (re-referenced ext)\single\', MONKEY, '\7-10Freq Active\', dayStr, '\Prediction Data_PFC.mat']);
+MONKEY = 'CC';
+% dayStr = 'cc20220908'; % ISI 700
+% exampleChAC = 1;  % ISI 700
+% exampleChPFC = 4; % ISI 700
+dayStr = 'cc20221019'; % ISI 400
+exampleChAC = 6;   % ISI 400
+exampleChPFC = 17; % ISI 400
+posIndex = [1, 2];
+RAWPATHsAC  = dir(['..\MAT Data\pre (re-referenced ext)\single\', MONKEY, '\7-10Freq Active\', dayStr, '\Prediction Data_AC.mat' ]);
+RAWPATHsPFC = dir(['..\MAT Data\pre (re-referenced ext)\single\', MONKEY, '\7-10Freq Active\', dayStr, '\Prediction Data_PFC.mat']);
 
 % XX
-MONKEY = 'XX';
-exampleChAC = 52;  % positive
-exampleChPFC = 30; % positive
-exampleChAC_neg = 40;  % negative
-exampleChPFC_neg = 40; % negative
-posIndex = [3, 4];
-RAWPATHsAC = dir("..\MAT Data\pre (re-referenced ext)\single\XX\7-10Freq Active\**\Prediction Data_AC.mat");
-RAWPATHsPFC = dir("..\MAT Data\pre (re-referenced ext)\single\XX\7-10Freq Active\**\Prediction Data_PFC.mat");
+% MONKEY = 'XX';
+% exampleChAC = 52;  % positive
+% exampleChPFC = 30; % positive
+% exampleChAC_neg = 40;  % negative
+% exampleChPFC_neg = 40; % negative
+% posIndex = [3, 4];
+% RAWPATHsAC = dir("..\MAT Data\pre (re-referenced ext)\single\XX\7-10Freq Active\**\Prediction Data_AC.mat");
+% RAWPATHsPFC = dir("..\MAT Data\pre (re-referenced ext)\single\XX\7-10Freq Active\**\Prediction Data_PFC.mat");
 
 %% Paths
 RAWPATHsAC = arrayfun(@(x) fullfile(x.folder, x.name), RAWPATHsAC, "UniformOutput", false);
@@ -141,11 +141,12 @@ for fIndex = 1:length(foi)
     mSubplot(2, length(foi), fIndex, "shape", "square-min");
     % ax1(fIndex) = plotTopo(rhoAC{fIndex}, "contourVal", fdr_bh(pAC{fIndex}, alphaVal, 'pdep'));
     ax1(fIndex) = plotTopo(vAC, "contourOpt", "off");
+    colormap(ax1(fIndex), flipud(slanCM('RdYlBu')));
     layAx1(fIndex) = plotLayout(ax1(fIndex), posIndex(1));
     mSubplot(2, length(foi), length(foi) + fIndex, "shape", "square-min");
     % ax2(fIndex) = plotTopo(rhoPFC{fIndex}, "contourVal", fdr_bh(pPFC{fIndex}, alphaVal, 'pdep'));
     ax2(fIndex) = plotTopo(vPFC, "contourOpt", "off");
-    % mColorbar;
+    colormap(ax2(fIndex), flipud(slanCM('RdYlBu')));
     layAx2(fIndex) = plotLayout(ax2(fIndex), posIndex(2));
 
     cwtresAC = squeeze(mean(cwtresAC0(:, fIdx, :), 2));
@@ -172,7 +173,7 @@ cRange = scaleAxes([ax1, ax2], "c", "on", "symOpt", "max", "ignoreInvisible", tr
 %%
 mExportgraphics([ax1(1), layAx1(1)], fullfile(OUTPUTPATH, ['Prediction ', num2str(ISI), ' tuning topo AC.jpg' ]), 'Resolution', 600);
 mExportgraphics([ax2(1), layAx2(1)], fullfile(OUTPUTPATH, ['Prediction ', num2str(ISI), ' tuning topo PFC.jpg']), 'Resolution', 600);
-exportcolorbar(cRange,               fullfile(OUTPUTPATH, ['Prediction ', num2str(ISI), ' tuning topo colorbar.jpg']), mColormap);
+exportcolorbar(cRange,               fullfile(OUTPUTPATH, ['Prediction ', num2str(ISI), ' tuning topo colorbar.jpg']), flipud(slanCM('RdYlBu')));
 
 %% 
 res_example_chMeanAC = [t(:), chMeanAC(exampleChAC, :)'];

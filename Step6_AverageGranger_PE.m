@@ -3,7 +3,8 @@ clear; clc;
 
 SINGLEPATHs = dir("..\MAT Data\granger result minus base\PE\**\single\**\*.mat");
 SINGLEPATHs = unique({SINGLEPATHs.folder})';
-SINGLEPATHs = SINGLEPATHs(contains(SINGLEPATHs, 'Active'));
+% SINGLEPATHs = SINGLEPATHs(contains(SINGLEPATHs, 'Active'));
+SINGLEPATHs = SINGLEPATHs(contains(SINGLEPATHs, 'Passive'));
 
 %% Collect data
 [~, temp] = cellfun(@(x) getLastDirPath(x, 5), SINGLEPATHs, "UniformOutput", false);
