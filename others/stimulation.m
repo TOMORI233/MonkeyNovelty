@@ -20,7 +20,7 @@ plot(tTemp, y);
 [res, f] = cwtAny(y, fs, "tPad", 10, 'outType', 'power');
 res = squeeze(res);
 
-mSubplot(4,1,2,[1,2],"alignment","top-center");
+mSubplot(4,1,2,[1,2],"alignment","center-top");
 imagesc("XData", tTemp, "YData", f, "CData", res);
 colormap('jet');
 yscale('log');

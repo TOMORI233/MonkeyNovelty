@@ -13,7 +13,7 @@ AREAs = cellfun(@(x) x(strfind(x, '_') + 1:end - 4), MATNAMEs, "UniformOutput", 
 RAWDATAPATHs = arrayfun(@(x) string(fullfile(x.folder, x.name)), RAWDATAPATHs);
 SAVEPATHs = arrayfun(@(x) fileparts(strrep(x, '\raw\', '\pre\single\')), RAWDATAPATHs);
 arrayfun(@mkdir, SAVEPATHs);
-FIGUREPATH = getAbsPath("..\Figures\behavior\");
+FIGUREPATH = mu.getabspath("..\Figures\behavior\");
 
 %% Params
 windowICA  = [-1000,  1000]; % ms
@@ -22,11 +22,13 @@ windowPE   = [-1000,  1000]; % ms
 windowDM   = [-1000,  1000]; % ms
 windowPush = [-1000,  1000]; % ms
 
+topoSize = [8, 8];
+
 tTh = 0.2;
 chTh = 20;
 
 %% Find orthogonal neighbours
-neighbours = mPrepareNeighbours(1:64, [8, 8], "orthogonal");
+neighbours = mu_prepareNeighboursArray(1:64, [8, 8], "orthogonal");
 
 %% Behavior
 for mIndex = 1:length(RAWDATAPATHs)
@@ -53,24 +55,24 @@ for mIndex = 1:length(RAWDATAPATHs)
         ratio(1) = 1 - ratio(1);
 
         figure;
-        mSubplot(2, 2, 1);
+        mu.subplot(2, 2, 1);
         plot(1:length(dRatio), ratio, "r.-", "LineWidth", 2, "MarkerSize", 15);
         xticks(1:length(dRatio));
         xticklabels(num2str(dRatio'));
         xlabel("Frequency DEV/STD");
         ylabel("Ratio of deviant frequency detection");
         for dIndex = 2:length(dRatio)
-            mSubplot(length(dRatio) - 1, 2, 2 * (dIndex - 1), "margin_bottom", 0.3);
+            mu.subplot(length(dRatio) - 1, 2, 2 * (dIndex - 1), "margin_bottom", 0.3);
             rasterData.X = num2cell(RT{dIndex - 1});
-            mRaster(rasterData, 50);
+            mu.rasterplot(rasterData, 50);
             xlim([0, 600]);
             xlabel("RT (ms)");
             yticklabels('');
-            addLines2Axes(gca, struct("X", mean(RT{dIndex - 1}), ...
-                          "color", "r", "style", "-", "width", 2));
+            mu.addLines(gca, struct("X", mean(RT{dIndex - 1}), ...
+                        "color", "r", "style", "-", "width", 2));
             title([num2str(dRatio(dIndex - 1)), ' | mean RT ', num2str(mean(RT{dIndex - 1})), ' ms']);
         end
-        mPrint(gcf, fullfile(FIGUREPATH, [getLastDirPath(RAWDATAPATHs(mIndex), 1), '.jpg']), "-djpeg", "-r300");
+        print(gcf, fullfile(FIGUREPATH, [mu.getlastpath(RAWDATAPATHs(mIndex), 1), '.jpg']), "-djpeg", "-r300");
         save(fullfile(SAVEPATHs(mIndex), "Behavior.mat"), "trialAll", "dRatio", "dRatioAll", "RT", "ratio");
     end
 
@@ -83,8 +85,9 @@ for mIndex = 1:length(RAWDATAPATHs)
     if ~exist(fullfile(SAVEPATHs(mIndex), strcat("Exclude_", AREAs{mIndex}, ".mat")), "file")
         load(RAWDATAPATHs(mIndex), "ECOGDataset", "trialAll");
         trialAll([trialAll.interrupt]) = [];
-        trialsECOG = selectEcog(ECOGDataset, trialAll, "trial onset", windowP);
-        badTrialIdx = excludeTrials(trialsECOG, tTh, chTh, "userDefineOpt", "off");
+        segTime = arrayfun(@(x) x.soundOnsetSeq(1), trialAll);
+        trialsECOG = mu_selectWave(ECOGDataset.data, ECOGDataset.fs, segTime, windowP, 1e6);
+        badTrialIdx = mu_excludeTrials(trialsECOG, tTh, chTh, "userDefineOpt", "off");
         trialAll(badTrialIdx) = [];
         save(fullfile(SAVEPATHs(mIndex), strcat("Exclude_", AREAs{mIndex}, ".mat")), "badTrialIdx");
     end
@@ -108,14 +111,17 @@ for mIndex = 1:length(RAWDATAPATHs)
         trialAll(badTrialIdx) = [];
     
         % ICA
-        trialsECOG = selectEcog(ECOGDataset, trialAll, "trial onset", windowICA);
-        channels = 1:size(trialsECOG{1}, 1);
+        segTime = arrayfun(@(x) x.soundOnsetSeq(1), trialAll);
+        trialsECOG = mu_selectWave(ECOGDataset.data, fs, segTime, windowICA, 1e6);
+        [nch, ~] = mu.checkdata(trialsECOG);
+        channels = 1:nch;
         % preview raw wave and determine bad channels
-        plotRawWave(calchMean(trialsECOG), calchStd(trialsECOG), windowICA);
-        scaleAxes("y", "cutoffRange", [-50, 50], "uiOpt", "show");
-        badChs = validateInput("Input bad channel numbers: ", @(x) validateattributes(x, {'numeric'}, {'positive', 'integer'}));
+        chData = struct("chMean", mu.calchMean(trialsECOG), "chErr", mu.calchStd(trialsECOG));
+        mu_plotWaveArray(chData, windowICA, "GridSize", topoSize);
+        mu.scaleAxes("y", "cutoffRange", [-50, 50], "uiOpt", "show");
+        badChs = validateinput("Input bad channel numbers: ", @(x) validateattributes(x, {'numeric'}, {'positive', 'integer'}));
         close all;
-        [comp, ICs] = ICA_Population(trialsECOG, fs, windowICA, channels(~ismember(channels, badChs)));
+        [comp, ICs] = mu_ica(trialsECOG, windowICA, fs, topoSize, setdiff(channels, badChs));
         save(fullfile(SAVEPATHs(mIndex), strcat("ICA res_", AREAs{mIndex}, ".mat")), "comp", "ICs", "badChs");
     end
 
@@ -142,6 +148,9 @@ for mIndex = 1:length(RAWDATAPATHs)
     % PE
     if ~exist(fullfile(SAVEPATHs(mIndex), strcat("PE Data_", AREAs{mIndex}, ".mat")), "file")
         trials = trialAll([trialAll.correct]);
+
+        segTime = arrayfun(@(x) x.soundOnsetSeq(1), trials);
+        trialsECOG = mu_selectWave(ECOGDataset.data, fs, segTime, windowICA, 1e6);
         trialsECOG = selectEcog(ECOGDataset, trials, "dev onset", windowPE);
 
         channels = 1:size(trialsECOG{1}, 1);

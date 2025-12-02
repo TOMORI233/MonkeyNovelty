@@ -1,0 +1,166 @@
+ccc;
+
+%% 
+% 700
+% GRANGERPATHs = dir("..\MAT Data\granger result minus base (ext)\Prediction\**\single\**\*Active\cc20220908\grangerres.mat");
+
+% 400
+GRANGERPATHs = dir("..\MAT Data\granger result minus base (ext)\Prediction\**\single\**\*Active\cc20221019\grangerres.mat");
+
+% GRANGERPATHs = dir("..\MAT Data\granger result minus base (ext)\Prediction\**\single\XX\7-10Freq Active\xx20221017\grangerres.mat");
+% GRANGERPATHs = dir("..\MAT Data\granger result minus base (ext)\Prediction\**\single\XX\7-10Freq Active\xx20221018\grangerres.mat");
+
+GRANGERPATHs = arrayfun(@(x) fullfile(x.folder, x.name), GRANGERPATHs, "UniformOutput", false);
+[~, temp] = cellfun(@(x) mu.getlastpath(x, 5), GRANGERPATHs, "UniformOutput", false);
+nSTDs = cellfun(@(x) str2double(x{1}), temp);
+
+%% 
+alphaVal = 0.05;
+
+run("private\plotConfig.m");
+
+MONKEYs = {'CC'; 'XX'};
+
+%% 
+for index = 1:length(GRANGERPATHs)
+    data(index) = load(GRANGERPATHs{index});
+end
+
+% abort stdNum=7
+data(2) = [];
+nSTDs(2) = []; 
+
+ISI = data(1).ISI;
+fRanges{1} = 1000 / ISI + [-0.2, 0.2];
+
+binSize = 100; % ms
+step = 100; % ms
+
+channels = 1:64;
+
+order_selected = [5, min(nSTDs) - 1];
+% order_selected = [5, min(nSTDs)];
+
+%%
+varNames = fieldnames(data);
+dirNames = varNames(matches(varNames, regexpPattern("^grangerspctrm_.*$")));
+dirNames = sort(dirNames);
+dirNames = dirNames([1, 2, 4, 3]); % AC->PFC|AC,PFC   PFC->AC|PFC,AC
+
+for index = 1:length(data)
+    t = data(index).t;
+    f = data(index).f;
+
+    % tIdx = t >= ISI * (order_selected(1) - 1) & t <= ISI * order_selected(2);
+    % data(index).t = t(tIdx);
+
+    edges = ISI * (order_selected(1) - 1):step:ISI * order_selected(2);
+    tIdx = arrayfun(@(x) t >= x & t < x + binSize, edges, "UniformOutput", false);
+    data(index).t = edges;
+
+    fIdx = cellfun(@(x) unique(dsearchn(f, x')), fRanges, "UniformOutput", false);
+    fIdx = cellfun(@(x) x(1):x(end), fIdx, "UniformOutput", false);
+
+    for dIndex = 1:length(dirNames)
+        % data(index).(dirNames{dIndex}) = data(index).(dirNames{dIndex})(:, :, tIdx);
+        data(index).(dirNames{dIndex}) = cellfun(@(x) mean(data(index).(dirNames{dIndex})(:, :, x), 3), tIdx, "UniformOutput", false);
+        data(index).(dirNames{dIndex}) = cat(3, data(index).(dirNames{dIndex}){:});
+        data(index).(dirNames{dIndex}) = cellfun(@(x) mean(data(index).(dirNames{dIndex})(:, x, :), 2), fIdx, "UniformOutput", false);
+        data(index).(dirNames{dIndex}) = cat(2, data(index).(dirNames{dIndex}){:});
+    end
+
+end
+
+dirs = cellfun(@(x) strrep(x, 'grangerspctrm_', ''), dirNames, "UniformOutput", false);
+dirs = cellfun(@(x) strrep(x, '2', '→'), dirs, "UniformOutput", false);
+dirs = cellfun(@(x) strrep(x, '_', ' | '), dirs, "UniformOutput", false);
+dirs = cellfun(@(x) strrep(x, 'topo', ''), dirs, "UniformOutput", false);
+
+%%
+monkeyIDs = unique([data.monkeyID])';
+
+[rho, p_pos, p_neg] = deal(cell(length(dirNames), 1));
+
+% for each direction
+for dIndex = 1:length(dirNames)
+    nch = size(data(1).(dirNames{dIndex}), 1);
+    [rhoTemp, pTemp_pos, pTemp_neg] = deal(zeros(nch, length(fIdx), length(nSTDs) / length(monkeyIDs), length(monkeyIDs)));
+
+    % for each monkey
+    for mIndex = 1:length(monkeyIDs)
+        dataTemp = data([data.monkeyID] == monkeyIDs(mIndex));
+
+        % for each nSTD
+        for nIndex = 1:length(dataTemp)
+            t = dataTemp(nIndex).t;
+            grangerspctrm = dataTemp(nIndex).(dirNames{dIndex});
+
+            % for each frequency band
+            for fIndex = 1:size(grangerspctrm, 2)
+                temp = squeeze(grangerspctrm(:, fIndex, :));
+                [rhoTemp(:, fIndex, nIndex, mIndex), ...
+                 pTemp_pos(:, fIndex, nIndex, mIndex)] = corr(t(:), temp', "type", "Spearman", "tail", "right");
+                [~, pTemp_neg(:, fIndex, nIndex, mIndex)] = corr(t(:), temp', "type", "Spearman", "tail", "left");
+            end
+
+        end
+
+    end
+
+    rho{dIndex} = rhoTemp;
+    p_pos{dIndex} = pTemp_pos;
+    p_neg{dIndex} = pTemp_neg;
+end
+
+ord = 'chan_freq_stdNum_monkey';
+save("Prediction corr ext CC.mat", "ord", "rho", "p_pos", "p_neg", "dirs");
+
+%% 
+clearvars ax
+
+for mIndex = 1:length(monkeyIDs)
+
+    figure;
+    for dIndex = 1:numel(dirNames)
+
+        for fIndex = 1:length(fIdx)
+            ax(dIndex, fIndex, mIndex) = mu.subplot(length(dirNames), length(fIdx), length(fIdx) * (dIndex - 1) + fIndex, "shape", "square-min");
+            temp = squeeze(mean(rho{dIndex}(:, fIndex, :, mIndex), 3));
+
+            % FDR corrected for channels
+            pTemp_pos = squeeze(p_pos{dIndex}(:, fIndex, :, mIndex))';
+            mask_pos = mu.rowfun(@(x) fdr_bh(x, alphaVal, 'pdep'), pTemp_pos, "UniformOutput", false);
+            mask_pos = all(cat(1, mask_pos{:})', 2);
+
+            pTemp_neg = squeeze(p_neg{dIndex}(:, fIndex, :, mIndex))';
+            mask_neg = mu.rowfun(@(x) fdr_bh(x, alphaVal, 'pdep'), pTemp_neg, "UniformOutput", false);
+            mask_neg = all(cat(1, mask_neg{:})', 2);
+
+            % mask = mask_pos | mask_neg;
+            mask = mask_pos;
+
+            % exclude bad channels
+            % if endsWith(dirNames{dIndex}, "AC")
+            %     chs = eval([MONKEYs{mIndex}, '_chs2AvgAC']);
+            % else
+            %     chs = eval([MONKEYs{mIndex}, '_chs2AvgPFC']);
+            % end
+            % mask = mask & ismember(channels, chs)';
+
+            mu_topoplotArray(ax(dIndex, fIndex, mIndex), temp, [8, 8], ...
+                "contourVal", mask, "contourTh", 0.4, ...
+                "marker", "x", "MarkerSize", 8, ...
+                "ContourLineWidth", 0.5, ...
+                "MarkerLineWidth", 0.5);
+            set(ax(dIndex, fIndex, mIndex), "LineWidth", 1.5);
+        end
+
+    end
+
+    colormap(flipud(slanCM('RdYlBu')));
+
+    mu.scaleAxes(ax(:, :, mIndex), "c", [-1, 1], "ignoreInvisible", true);
+    mu.colorbar("Interval", 0.1, "ShowLimOnly", true);
+end
+
+mu.exportFigure2PDF(gcf, '..\Figures\final output\SFigure 4C.pdf', 160, 80);
