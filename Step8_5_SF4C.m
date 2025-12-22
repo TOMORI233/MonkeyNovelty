@@ -163,4 +163,4 @@ for mIndex = 1:length(monkeyIDs)
     mu.colorbar("Interval", 0.1, "ShowLimOnly", true);
 end
 
-mu.exportFigure2PDF(gcf, '..\Figures\final output\SFigure 4C.pdf', 160, 80);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\SFigure 4C.pdf', 160, 80);

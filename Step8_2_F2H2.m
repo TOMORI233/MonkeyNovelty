@@ -47,6 +47,9 @@ colors = {[0 0 0], [0.5, 0.5, 0.5], ...
           [0.96 0.5 0.2], [0.98 0.64 0.39], [0.99 0.76 0.58], [1 0.89 0.81], ...
           [0.98 0.8 0.81], [0.96 0.58 0.6], [0.95 0.42 0.44], [0.93 0.17 0.18]}';
 
+%% Save as MAT
+mu.save("..\MAT Data\figure data\figure 2-CC.mat", "dataRawAC", "dataRawPFC", "nSTDs", "window", "t", "-v7.3");
+
 %% Grand average
 % AC
 temp = arrayfun(@(x) mu.cutdata(trialsECOG_AC([trialAll.stdNum] == x), windowP, [0, ISI * x]), nSTDs, "UniformOutput", false);
@@ -105,10 +108,3 @@ for fIndex = 1:length(foi)
 end
 
 save(['Prediction ', MONKEY, '.mat'], "res_pw_fBand", "t", "rhoAC", "rhoPFC", "pAC", "pPFC", "p_fit_AC", "p_fit_PFC", "tIdx");
-
-figure;
-mu.subplot(1, 2, 1, [0.8, 0.8], "shape", "square-min");
-mu.copyaxes(ax1(1), gca); % AC
-mu.subplot(1, 2, 2, [0.8, 0.8], "shape", "square-min");
-mu.copyaxes(ax2(1), gca); % PFC
-mu.exportFigure2PDF(gcf, ['..\Figures\final output\SFigure 2F-', MONKEY, ' 500.pdf'], 80, 40);

@@ -87,7 +87,7 @@ for sIndex = 1:length(SINGLEPATHs)
     set(ax2, "YAxisLocation", "right");
     ax2.XAxis.Visible = "off";
     mu.setAxes(gcf, "default");
-    mu.exportFigure2PDF(gcf, '..\Figures\final output\SFigure 4A.pdf', 140, 60);
+    mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\SFigure 4A.pdf', 140, 60);
 
     figure;
     for dIndex = 1:numel(dirs)
@@ -107,5 +107,5 @@ for sIndex = 1:length(SINGLEPATHs)
                        "color", [0.99 0.73 0.2], ...
                        "width", 2, "style", "-"));
     mu.setAxes(gcf, "default");
-    mu.exportFigure2PDF(gcf, '..\Figures\final output\SFigure 4B.pdf', 140, 50);
+    mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\SFigure 4B.pdf', 140, 50);
 end

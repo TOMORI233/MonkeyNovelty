@@ -77,7 +77,7 @@ mu.addLines(struct("width", 0.5, "color", [0, 0, 0]));
 xline(0, "Color", [0, 0, 0], "LineStyle", "--");
 yline(0, "Color", [0, 0, 0], "LineStyle", "--");
 mu.setAxes("default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 6C-1.pdf', 90, 50);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 6C-1.pdf', 90, 50);
 
 figure;
 mu.subplot(1, 1, 1, [0.8, 0.8], "shape", "square-min");
@@ -88,7 +88,7 @@ mu.addLines(struct("width", 0.5, "color", [0, 0, 0]));
 xline(0, "Color", [0, 0, 0], "LineStyle", "--");
 yline(0, "Color", [0, 0, 0], "LineStyle", "--");
 mu.setAxes("default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 6C-2.pdf', 90, 50);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 6C-2.pdf', 90, 50);
 
 %% 
 figure;
@@ -124,4 +124,4 @@ mu.colorbar("Interval", 0.1, "ShowLimOnly", true, "ScaleFactor", 1e5, "Format", 
 ax = findobj(gcf, "Type", "Axes");
 set(ax, "LineWidth", 1.5);
 
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 6B.pdf', 110, 55);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 6B.pdf', 110, 55);

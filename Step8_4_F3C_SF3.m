@@ -132,9 +132,9 @@ for mIndex = 1:length(monkeyIDs)
 
             mu_topoplotArray(ax(dIndex, fIndex, mIndex), temp, [8, 8], ...
                 "contourVal", mask, "contourTh", 0.4, ...
-                "marker", "x", "MarkerSize", 8, ...
+                "marker", "o", "MarkerSize", 8, ...
                 "ContourLineWidth", 0.5, ...
-                "MarkerLineWidth", 0.5);
+                "MarkerLineWidth", 0.1);
             set(gca, "LineWidth", 1.5);
         end
 
@@ -146,9 +146,9 @@ for mIndex = 1:length(monkeyIDs)
     mu.colorbar("Interval", 0.1, "ShowLimOnly", true);
 
     if strcmp(MONKEYs{mIndex}, 'CC')
-        mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 3C.pdf', 160, 80);
+        mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 3C.pdf', 160, 80);
     else
-        mu.exportFigure2PDF(gcf, '..\Figures\final output\SFigure 3.pdf', 160, 80);
+        mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\SFigure 3.pdf', 160, 80);
     end
 end
 

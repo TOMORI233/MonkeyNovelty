@@ -52,7 +52,7 @@ mu.colorbar("Interval", 0.1, "ShowLimOnly", true, "Format", '%.1g');
 ax = findobj(gcf, "Type", "Axes");
 set(ax, "LineWidth", 1.5);
 
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 6E.pdf', 150, 75);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 6E.pdf', 150, 75);
 
 %% 
 statfcn = @mu.ttest;
@@ -99,4 +99,4 @@ mu.addLines(gca, struct("width", 0.5, "color", [0 0 0]));
 % title(['PFC | XX | Paired t-test p=', num2str(pPFC_XX)]);
 
 mu.setAxes(gcf, "default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 6F.pdf', 160, 80);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 6F.pdf', 160, 80);

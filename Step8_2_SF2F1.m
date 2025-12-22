@@ -128,4 +128,4 @@ colormap(flipud(slanCM('RdYlBu')));
 mu.colorbar("Interval", 0.1, "ShowLimOnly", true);
 mu.setAxes(gcf, "FontSize", 8);
 
-mu.exportFigure2PDF(gcf, ['..\Figures\final output\SFigure 2F-', MONKEY, ' 500.pdf'], 60, 30);
+mu.exportFigure2PDF(gcf, ['..\Docs\Figures\pdf\single\SFigure 2F-', MONKEY, ' 500.pdf'], 60, 30);

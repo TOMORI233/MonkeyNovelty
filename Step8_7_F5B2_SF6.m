@@ -88,7 +88,7 @@ end
 set(ax, "LineWidth", 1.5);
 
 for mIndex = 1:numel(MONKEY)
-    mu.exportFigure2PDF(Fig(mIndex), ['..\Figures\final output\SFigure 6-', MONKEY{mIndex}, '.pdf'], 160, 80);
+    mu.exportFigure2PDF(Fig(mIndex), ['..\Docs\Figures\pdf\single\SFigure 6-', MONKEY{mIndex}, '.pdf'], 160, 80);
 end
 
 %% Plot theta band only
@@ -118,6 +118,6 @@ for mIndex = 1:length(MONKEY)
     mu.colorbar("Interval", 0.1, "ShowLimOnly", true, "ScaleFactor", 1e3, "Format", '%.1f', "Label", "\DeltaGC");
 
     if strcmp(MONKEY{mIndex}, 'XX')
-        mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 5B-3.pdf', 100, 50);
+        mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 5B-3.pdf', 100, 50);
     end
 end

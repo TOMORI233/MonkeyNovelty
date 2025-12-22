@@ -146,8 +146,8 @@ for mIndex = 1:length(monkeyIDs)
     mu.colorbar("Interval", 0.1, "ShowLimOnly", true);
 
     if strcmp(MONKEYs{mIndex}, 'CC')
-        mu.exportFigure2PDF(gcf, '..\Figures\final output\SFigure 8B-CC.pdf', 120, 60);
+        mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\SFigure 8B-CC.pdf', 120, 60);
     else
-        mu.exportFigure2PDF(gcf, '..\Figures\final output\SFigure 8B-XX.pdf', 120, 60);
+        mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\SFigure 8B-XX.pdf', 120, 60);
     end
 end

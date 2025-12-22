@@ -28,7 +28,7 @@ xticks(-6:2:6);
 ylim([0, 60]);
 yticks(0:20:60);
 mu.setAxes("default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\SFigure 2D.pdf', 100, 50);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\SFigure 2D.pdf', 100, 50);
 
 %% Scatter
 figure;
@@ -71,7 +71,7 @@ mu.addLines(struct("width", 0.5, "color", [0, 0, 0]));
 % xlabel("Slope (500 ms)");
 % ylabel("Slope (400 ms)");
 mu.setAxes("default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\SFigure 2E.pdf', 90, 50);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\SFigure 2E.pdf', 90, 50);
 
 %% Stat
 Monkeys = [repmat({'C'}, [numel(AC1), 1]); ...

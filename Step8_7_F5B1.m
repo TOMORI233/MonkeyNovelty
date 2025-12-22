@@ -53,7 +53,7 @@ end
 colormap(flipud(slanCM('RdYlBu')));
 mu.scaleAxes(ax(1, :), "c", [5, 15] * 1e-3);
 mu.colorbar("ShowLimOnly", true, "ScaleFactor", 1e3, "Interval", 0.1, "Label", "GC");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 5B-1.pdf', 100, 50);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 5B-1.pdf', 100, 50);
 
 figure;
 for dIndex = 1:length(dirNames)
@@ -64,5 +64,5 @@ end
 colormap(flipud(slanCM('RdYlBu')));
 mu.scaleAxes(ax(2, :), "c", [5, 15] * 1e-3);
 mu.colorbar("ShowLimOnly", true, "ScaleFactor", 1e3, "Interval", 0.1, "Label", "GC");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 5B-2.pdf', 100, 50);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 5B-2.pdf', 100, 50);
 

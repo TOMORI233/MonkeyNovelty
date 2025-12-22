@@ -31,7 +31,7 @@ temp = compose('%d', 0:10:40);
 temp(2:2:end) = {''};
 yticklabels(temp);
 mu.setAxes("default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 2H.pdf', 80, 50);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 2H.pdf', 80, 50);
 
 %% Statistics
 Monkeys = [repmat({'C'}, [numel(AC1_TFR), 1]); ...
@@ -42,8 +42,6 @@ Areas = [repmat({'AC'}, [numel(AC1_TFR) + numel(AC2_TFR), 1]); ...
          repmat({'PFC'}, [numel(PFC1_TFR) + numel(PFC2_TFR), 1])];
 
 temp = [AC1_TFR; AC2_TFR; PFC1_TFR; PFC2_TFR];
-set(0, "DefaultFigureWindowState", "normal");
 [p, stats, effectSize, bf10, tbl] = mu.anovan(temp, {Areas, Monkeys});
-set(0, "DefaultFigureWindowState", "maximized");
 % X1 ~ area
 % X2 ~ monkey

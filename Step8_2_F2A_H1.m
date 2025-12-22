@@ -29,14 +29,18 @@ order_selected = 5:9;
 
 ncmb = 20;
 
+colors = {[0 0 0], [0.5, 0.5, 0.5], ...
+          [0.96 0.5 0.2], [0.98 0.64 0.39], [0.99 0.76 0.58], [1 0.89 0.81], ...
+          [0.98 0.8 0.81], [0.96 0.58 0.6], [0.95 0.42 0.44], [0.93 0.17 0.18]}';
+
 %% Load
+dataRawAC  = cellfun(@load, RAWPATHsAC);
+dataRawPFC = cellfun(@load, RAWPATHsPFC);
+
 load(RAWPATHsAC{1}, "trialAll", "ISI", "windowP", "fs");
 nSTDs = unique([trialAll.stdNum])';
 window = [0, max(nSTDs) * ISI];
 t = window(1):1 / fs * 1000:window(2);
-
-dataRawAC = cellfun(@load, RAWPATHsAC);
-dataRawPFC = cellfun(@load, RAWPATHsPFC);
 
 trialAll = cat(1, dataRawAC.trialAll);
 trialsECOG_AC = cat(1, dataRawAC.trialsECOG);
@@ -44,9 +48,8 @@ trialsECOG_PFC = cat(1, dataRawPFC.trialsECOG);
 channelsAC = 1:size(trialsECOG_AC{1}, 1);
 channelsPFC = 1:size(trialsECOG_PFC{1}, 1);
 
-colors = {[0 0 0], [0.5, 0.5, 0.5], ...
-          [0.96 0.5 0.2], [0.98 0.64 0.39], [0.99 0.76 0.58], [1 0.89 0.81], ...
-          [0.98 0.8 0.81], [0.96 0.58 0.6], [0.95 0.42 0.44], [0.93 0.17 0.18]}';
+%% Save as MAT
+mu.save("..\MAT Data\figure data\figure 2-XX.mat", "dataRawAC", "dataRawPFC", "nSTDs", "window", "t", "-v7.3");
 
 %% Grand average
 % AC
@@ -182,7 +185,7 @@ xlim([0.5, max(X) + 0.5]);
 ylim([0.2, 1]);
 yticks(0.2:0.4:1);
 mu.setAxes("default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 2D RMS tuning.pdf', 80, 40);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 2D RMS tuning.pdf', 80, 40);
 
 % AC_pos
 windowTuning = [190, 250]; % ms
@@ -200,7 +203,7 @@ xlim([0.5, max(X) + 0.5]);
 ylim([0.2, 0.6]);
 yticks(0.2:0.2:0.6);
 mu.setAxes("default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 2E RMS tuning.pdf', 80, 40);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 2E RMS tuning.pdf', 80, 40);
 
 % PFC_pos
 windowTuning = [0, 500]; % ms
@@ -218,7 +221,7 @@ xlim([0.5, max(X) + 0.5]);
 ylim([0.15, 0.3]);
 yticks(0.15:0.05:0.3);
 mu.setAxes("default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 2F RMS tuning.pdf', 80, 40);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 2F RMS tuning.pdf', 80, 40);
 
 %% Wave & TFR (example channels)
 % AC - neg
@@ -249,7 +252,7 @@ yticks(-1:1);
 ax.XAxis.Visible = 'off';
 mu.addLines(ax, struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 0.5, "color", [0, 0, 0]));
 mu.setAxes(ax, "default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 2A.pdf', 100, 80);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 2A.pdf', 100, 80);
 
 Fig = mu_plotWaveArray(rmfield(chDataAC, "chErr"), [0, ISI], "Channels", exampleChAC_neg, "GridSize", [1, 1], "LineWidth", 0.5);
 ax = gca;
@@ -262,7 +265,7 @@ yticks(-1:1);
 xticks([0, 250, 500]);
 title('');
 close(Fig);
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 2D Wave.pdf', 80, 40);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 2D Wave.pdf', 80, 40);
 
 % AC - pos
 Fig = mu_plotTFR(cwtresAC0, f, window, "Channels", exampleChAC, "GridSize", [1, 1]);
@@ -292,7 +295,7 @@ yticks([-1, 0, 1]);
 ax.XAxis.Visible = 'off';
 mu.addLines(ax, struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 0.5, "color", [0, 0, 0]));
 mu.setAxes(ax, "default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 2B.pdf', 100, 80);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 2B.pdf', 100, 80);
 
 Fig = mu_plotWaveArray(rmfield(chDataAC, "chErr"), [0, ISI], "Channels", exampleChAC, "GridSize", [1, 1], "LineWidth", 0.5);
 ax = gca;
@@ -305,7 +308,7 @@ yticks([-1, 0, 1]);
 xticks([0, 250, 500]);
 title('');
 close(Fig);
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 2E Wave.pdf', 80, 40);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 2E Wave.pdf', 80, 40);
 
 % PFC - pos
 Fig = mu_plotTFR(cwtresPFC0, f, window, "Channels", exampleChPFC, "GridSize", [1, 1]);
@@ -335,7 +338,7 @@ yticks([-.3, 0, .3]);
 ax.XAxis.Visible = 'off';
 mu.addLines(ax, struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 0.5, "color", [0, 0, 0]));
 mu.setAxes(ax, "default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 2C.pdf', 100, 80);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 2C.pdf', 100, 80);
 
 Fig = mu_plotWaveArray(rmfield(chDataPFC, "chErr"), [0, ISI], "Channels", exampleChPFC, "GridSize", [1, 1], "LineWidth", 0.5);
 ax = gca;
@@ -347,22 +350,25 @@ yticks([-0.2, 0, 0.2]);
 xticks([0, 250, 500]);
 title('');
 close(Fig);
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 2F Wave.pdf', 80, 40);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 2F Wave.pdf', 80, 40);
 
 %% TFR fit
+colors = {[153, 103, 167], [159, 37, 114], [18, 169, 82]};
+colors = cellfun(@(x) x./255, colors, "UniformOutput", false);
+
 % Figure 2G
 scaleFactor = 1e2;
 
 figure;
 mu.subplot(1, 1, 1, "nSize", [0.6, 0.8]);
 hold on;
-plot(t, scaleFactor * pwAC(exampleChAC_neg, :), "Color", [0.96 0.58 0.6], "LineWidth", 0.75);
-plot(t, scaleFactor * pwAC(exampleChAC, :), "Color", "r", "LineWidth", 0.75);
-plot(t, scaleFactor * pwPFC(exampleChPFC, :), "Color", [0.16 0.35 0.66], "LineWidth", 0.75);
+plot(t, scaleFactor * pwAC(exampleChAC_neg, :), "Color", colors{1}, "LineWidth", 0.75);
+plot(t, scaleFactor * pwAC(exampleChAC, :)    , "Color", colors{2}, "LineWidth", 0.75);
+plot(t, scaleFactor * pwPFC(exampleChPFC, :)  , "Color", colors{3}, "LineWidth", 0.75);
 tTemp = t(tIdx);
-plot(tTemp, scaleFactor * polyval(p_fit_AC{1}{exampleChAC_neg}, tTemp), "Color", [0.96 0.58 0.6], "LineWidth", 0.75, "LineStyle", "--");
-plot(tTemp, scaleFactor * polyval(p_fit_AC{1}{exampleChAC}, tTemp), "Color", "r", "LineWidth", 0.75, "LineStyle", "--");
-plot(tTemp, scaleFactor * polyval(p_fit_PFC{1}{exampleChPFC}, tTemp), "Color", [0.16 0.35 0.66], "LineWidth", 0.75, "LineStyle", "--");
+plot(tTemp, scaleFactor * polyval(p_fit_AC{1}{exampleChAC_neg}, tTemp), "Color", colors{1}, "LineWidth", 0.75, "LineStyle", "--");
+plot(tTemp, scaleFactor * polyval(p_fit_AC{1}{exampleChAC}, tTemp)    , "Color", colors{2}, "LineWidth", 0.75, "LineStyle", "--");
+plot(tTemp, scaleFactor * polyval(p_fit_PFC{1}{exampleChPFC}, tTemp)  , "Color", colors{3}, "LineWidth", 0.75, "LineStyle", "--");
 yRange = ylim(gca);
 plot(ISI * [order_selected(1) - 1, order_selected(end)], ones(1, 2) * yRange(1) + diff(yRange) * 0.01, "Color", [0.99 0.73 0.2], "LineWidth", 2);
 mu.addLines(struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 0.5, "color", [0, 0, 0]));
@@ -371,4 +377,4 @@ xticks(0:1e3:4e3);
 temp = compose('%d', 0:4);
 xticklabels(temp);
 mu.setAxes("default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 2G.pdf', 100, 50);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 2G.pdf', 100, 50);

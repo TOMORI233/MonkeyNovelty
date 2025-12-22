@@ -85,7 +85,7 @@ for sIndex = 1:length(SINGLEPATHs)
     set(ax2, "YAxisLocation", "right");
     ax2.XAxis.Visible = "off";
     mu.setAxes(gcf, "default");
-    mu.exportFigure2PDF(gcf, '..\Figures\final output\SFigure 8A.pdf', 140, 60);
+    mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\SFigure 8A.pdf', 140, 60);
 
     figure;
     for dIndex = 1:numel(dirs)

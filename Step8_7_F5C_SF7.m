@@ -156,8 +156,8 @@ for mIndex = 1:length(monkeyIDs)
     % mu.addTitle(['Predictive error | ', MONKEYs{mIndex}], "FontSize", 14, "FontWeight", "bold");
 
     if strcmp(MONKEYs{mIndex}, 'XX')
-        mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 5C.pdf', 130, 65);
+        mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 5C.pdf', 130, 65);
     else
-        mu.exportFigure2PDF(gcf, '..\Figures\final output\SFigure 7.pdf', 130, 65);
+        mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\SFigure 7.pdf', 130, 65);
     end
 end

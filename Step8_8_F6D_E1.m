@@ -113,9 +113,9 @@ for aIndex = 1:length(AREAs)
         mu.setAxes("default");
         
         if aIndex == 1
-            mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 6D-1.pdf', 80, 50);
+            mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 6D-1.pdf', 80, 50);
         else
-            mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 6D-2.pdf', 80, 50);
+            mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 6D-2.pdf', 80, 50);
         end
     end
 

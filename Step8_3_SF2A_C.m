@@ -184,7 +184,7 @@ mu.subplot(1, 2, 1, [0.8, 0.8], "shape", "square-min");
 mu.copyaxes(ax1(1), gca); % AC
 mu.subplot(1, 2, 2, [0.8, 0.8], "shape", "square-min");
 mu.copyaxes(ax2(1), gca); % PFC
-mu.exportFigure2PDF(gcf, ['..\Figures\final output\SFigure 2F-', MONKEY, '.pdf'], 80, 40);
+mu.exportFigure2PDF(gcf, ['..\Docs\Figures\pdf\single\SFigure 2F-', MONKEY, '.pdf'], 80, 40);
 
 %% Plot example channel - XX
 % SFigure 2A
@@ -216,7 +216,7 @@ yticks([-1, 0, 1]);
 ax.XAxis.Visible = 'off';
 mu.addLines(ax, struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 0.5, "color", [0, 0, 0]));
 mu.setAxes(ax, "default");
-mu.exportFigure2PDF(gcf, ['..\Figures\final output\SFigure 2A-', MONKEY, '.pdf'], 100, 80);
+mu.exportFigure2PDF(gcf, ['..\Docs\Figures\pdf\single\SFigure 2A-', MONKEY, '.pdf'], 100, 80);
 
 % PFC - pos
 Fig = mu_plotTFR(cwtresPFC0, f, window, "Channels", exampleChPFC, "GridSize", [1, 1]);
@@ -246,7 +246,7 @@ yticks([-.6, 0, .6]);
 ax.XAxis.Visible = 'off';
 mu.addLines(ax, struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 0.5, "color", [0, 0, 0]));
 mu.setAxes(ax, "default");
-mu.exportFigure2PDF(gcf, ['..\Figures\final output\SFigure 2B-', MONKEY, '.pdf'], 100, 80);
+mu.exportFigure2PDF(gcf, ['..\Docs\Figures\pdf\single\SFigure 2B-', MONKEY, '.pdf'], 100, 80);
 
 %% TFR
 % SFigure 2C - XX
@@ -270,4 +270,4 @@ xticks(0:2*ISI:8*ISI);
 temp = compose('%2g', (0:2*ISI:8*ISI) / 1e3);
 xticklabels(temp);
 mu.setAxes("default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\SFigure 2C.pdf', 100, 50);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\SFigure 2C.pdf', 100, 50);

@@ -64,4 +64,4 @@ yticks([-.3, 0, .3]);
 ax.XAxis.Visible = 'off';
 mu.addLines(ax, struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 0.5, "color", [0, 0, 0]));
 mu.setAxes(ax, "default");
-mu.exportFigure2PDF(gcf, '..\Figures\final output\Figure 6A-1.pdf', 100, 80);
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 6A-1.pdf', 100, 80);
