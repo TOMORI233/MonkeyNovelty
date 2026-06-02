@@ -47,64 +47,53 @@ batch_Plot_Granger;
 
 %% GC Statistics
 % Permutation test with control group
-Step7_DiffGrangerStat_PE;
+% Step7_DiffGrangerStat_PE;
+Step7_DiffGrangerPT_PE;
+Step7_DiffGrangerPTAvg_PE;
 
 %% Figure plotting
-% Figure 1
+% Figure 1: Experimental setup and behavioral example
+Step8_1_F1A;
 Step8_1_F1C;
 
-% Figure 2
-Step8_2_F2A_H1; % A-E,G
-Step8_2_F2H2; % F,H
-Step8_2_F2H3; % F,H
+% SFigure 2: Onset response maps of AC
+Step8_1_SF2;
 
-% SFigure 2
-Step8_3_SF2_Prediction_Raw_ext; % A-C,F
-Step8_3_SF2_Prediction_Raw_ext_stat; % D,E
+% Figure 2: Prediction - raw wave (500 ms)
+Step8_2_F2;
 
-% Figure 3
-Step8_4_F3_Prediction_GrangerTFR; % A,B
-Step8_4_F3_SF3_Prediction_Granger_Corr_time; % C
+% SFigure 3: Prediction - raw wave (400-ms control)
+Step8_2_SF3;
 
-% SFigure 3
-Step8_4_F3_SF3_Prediction_Granger_Corr_time;
+% Figure 3 & SFigure 4: Prediction - GC (500 ms)
+Step8_3_F3_SF4;
 
-% SFigure 4
-Step8_5_SF4_Prediction_GrangerTFR_ext; % A,B
-Step8_5_SF4_Prediction_Granger_Corr_time_ext; % C
+% SFigure 5: Prediction - GC (400 ms)
+Step8_3_SF5;
 
-% Figure 4
-Step8_6_F4_SF5_PE_Raw;
+% Figure 4: PE - raw wave
+Step8_4_F4;
 
-% SFigure 5
-Step8_6_F4_SF5_PE_Raw;
+% SFigure 6: PE - raw wave F-stat
+Step8_4_SF6;
 
-% Figure 5
-Step8_7_F5_PE_GrangerTFR_XX; % A,B
-Step8_7_F5_PE_GrangerTFR_diff_XX; % A,B
-Step8_7_F5_SF6_PE_GrangerPermTest; % B
-Step8_7_F5_SF7_PE_Granger_Corr_ratio; % C
+% SFigure 7: PE - TFR
+Step8_4_SF7;
 
-% SFigure 6
-Step8_7_F5_SF6_PE_GrangerPermTest;
+% Figure 5: PE - GC
+Step8_5_F5;
 
-% SFigure 7
-Step8_7_F5_SF7_PE_Granger_Corr_ratio;
+% SFigure 8: PE - GC topo map [0 100] for all freq bands
+Step8_5_SF8;
 
-% SFigure 8
-Step8_8_SF8_PE_Granger_Corr_fBands;
+% SFigure 9: PE - GC corr
+Step8_5_SF9;
 
-% Figure 6
-Step8_9_F6_Prediction_Raw_passive; % A
-Step8_9_F6_Prediction_Raw_passive_stat; % B,C
-Step8_9_F6_PE_Raw_passive; % D
-Step8_9_F6_PE_Raw_passive_stat; % E,F
+% Figure 6: Behavioral vs passive
+Step8_6_F6;
 
-% SFigure 9
-Step8_10_SF9_Prediction_GrangerTFR; % A
-Step8_10_SF9_Prediction_Granger_Corr_time_passive; % B
+% SFigure 10: Precition - GC (passive)
+Step8_7_SF10;
 
-% SFigure 10
-Step8_11_SF10_PE_Granger_Corr_ratio_passive;
-
-
+% SFigure 11: PE - GC corr (passive)
+Step8_8_SF11;
