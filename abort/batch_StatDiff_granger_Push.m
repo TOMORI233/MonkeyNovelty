@@ -14,7 +14,7 @@ windowStat = {[-500, 0]};
 run("private\plotConfig.m");
 
 %% Collect data
-[~, temp] = cellfun(@(x) getLastDirPath(x, 2), SINGLEPATHs, "UniformOutput", false);
+[~, temp] = cellfun(@(x) mu.getlastpath(x, 2), SINGLEPATHs, "UniformOutput", false);
 MONKEYs = unique(cellfun(@(x) x{1}, temp, "UniformOutput", false));
 
 % Roop for each monkey
@@ -24,7 +24,7 @@ for mIndex = 1:length(MONKEYs)
 
     % Roop for each ratio
     for dIndex = 1:length(GRANGERPATHs)
-        disp(['Current: ', getLastDirPath(GRANGERPATHs{dIndex}, 5)]);
+        disp(['Current: ', mu.getlastpath(GRANGERPATHs{dIndex}, 5)]);
         STATPATH = replace(GRANGERPATHs{dIndex}, '\granger result minus base\', '\granger statistics\');
         mkdir(STATPATH);
 
@@ -37,7 +37,7 @@ for mIndex = 1:length(MONKEYs)
 
         dataPush = load(fullfile(GRANGERPATHs{dIndex}, "grangerres.mat"));
         dataStart = load(fullfile(GRANGERPATHsStart{dIndex}, "grangerres.mat"));
-        parseStruct(dataPush);
+        mu.parsestruct(dataPush);
 
         grangerspctrmPush = dataPush.grangerspctrm;
         grangerspctrmStart = dataStart.grangerspctrm;
@@ -112,7 +112,7 @@ for mIndex = 1:length(MONKEYs)
                 data1 = cellfun(@squeeze, num2cell(data1, [2, 3]), "UniformOutput", false);
                 data2 = cellfun(@squeeze, num2cell(data2, [2, 3]), "UniformOutput", false);
 
-                stat = CBPT([], data1, data2);
+                stat = mu_cbpt([], data1, data2);
                 p{dirIndex}(cIndex, :, :) = stat.prob;
             end
 

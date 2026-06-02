@@ -63,6 +63,6 @@ for sIndex = 1:length(SINGLEPATHs)
     section_granger_categorization;
 
     % save
-    varNames = fieldnames(getVarsFromWorkspace("^grangerspctrm_(?!target|source).*$", "^chs2Avg\W*", "nCh\W*"));
+    varNames = fieldnames(mu.getVarsFromWorkspace("^grangerspctrm_(?!target|source).*$", "^chs2Avg\W*", "nCh\W*"));
     save(fullfile(SAVEPATHs{sIndex}, "grangerres.mat"), "channelcmb", "grangerspctrm", "monkeyID", "f", "t", "coi", "edges", "tRanges", varNames{:}, "-v7.3");
 end

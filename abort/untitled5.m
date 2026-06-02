@@ -13,13 +13,13 @@ windowStat = {[0, 500]; [200, 400]};
 run("private\plotConfig.m");
 
 %% Collect data
-[~, temp] = cellfun(@(x) getLastDirPath(x, 3), SINGLEPATHs, "UniformOutput", false);
+[~, temp] = cellfun(@(x) mu.getlastpath(x, 3), SINGLEPATHs, "UniformOutput", false);
 MONKEYs = unique(cellfun(@(x) x{1}, temp, "UniformOutput", false));
 
 % loop for each monkey
 for mIndex = 1:length(MONKEYs)
     GRANGERPATHs = SINGLEPATHs(contains(SINGLEPATHs, MONKEYs{mIndex}));
-    [~, temp] = cellfun(@(x) getLastDirPath(x, 5), GRANGERPATHs, "UniformOutput", false);
+    [~, temp] = cellfun(@(x) mu.getlastpath(x, 5), GRANGERPATHs, "UniformOutput", false);
     RATIOs = unique(cellfun(@(x) x{1}, temp, "UniformOutput", false));
     DATESTRs = unique(cellfun(@(x) x{end}, temp, "UniformOutput", false));
 
@@ -41,7 +41,7 @@ for mIndex = 1:length(MONKEYs)
             rho(i, i) = nan;
         end
         figure;
-        mSubplot(1, 1, 1, "shape", "square-min");
+        mu.subplot(1, 1, 1, "shape", "square-min");
         h = heatmap(rho);
         h.XDisplayLabels = DATESTRs;
         h.YDisplayLabels = DATESTRs;

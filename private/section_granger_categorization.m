@@ -1,4 +1,10 @@
 %% Categorization and average
+% required vars: 
+%     channelcmb, 
+%     grangerspctrm, 
+%     chs2AvgAC, chs2AvgPFC
+%     nChAC, nChPFC
+
 nChAC = length(unique(channelcmb(contains(channelcmb(:, 1), "AC"), 1)));
 nChPFC = length(unique(channelcmb(contains(channelcmb(:, 1), "PFC"), 1)));
 

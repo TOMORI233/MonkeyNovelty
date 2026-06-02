@@ -19,7 +19,7 @@ MONKEY = 'CC';
 AREAs = unique(arrayfun(@(x) x.name(strfind(x.name, '_') + 1:strfind(x.name, '.mat') - 1), MATPATHs, "UniformOutput", false));
 MATPATHs = arrayfun(@(x) fullfile(x.folder, x.name), MATPATHs, "UniformOutput", false);
 
-SAVEPATHs = cellfun(@(x) getRootDirPath(fileparts(x), 1), MATPATHs, "UniformOutput", false);
+SAVEPATHs = cellfun(@(x) mu.getrootpath(fileparts(x), 1), MATPATHs, "UniformOutput", false);
 SAVEPATHs = unique(strrep(SAVEPATHs, '\pre (granger)\single\', '\stat\population\'));
 cellfun(@mkdir, SAVEPATHs);
 
@@ -79,7 +79,7 @@ for aIndex = 1:length(AREAs)
     % else
     %     cfg = [];
     %     cfg.minnbchan = 1;
-    %     stat = CBPT(cfg, trialsECOG_C, trialsECOG_W);
+    %     stat = mu_cbpt(cfg, trialsECOG_C, trialsECOG_W);
     %     save(fullfile(SAVEPATHs{1}, ['DM stat_', AREAs{aIndex}, '.mat']), "stat");
     % end
     % addBars2Axes(t(stat.mask(exampleCh, :)), "y");
@@ -93,8 +93,8 @@ for aIndex = 1:length(AREAs)
                        "window", cell(length(edges), 1));
         for wIndex = 1:length(edges)
             windowDRP = [edges(wIndex) - binSize / 2, edges(wIndex) + binSize / 2];
-            tempC = cutData(trialsECOG_C, window, windowDRP);
-            tempW = cutData(trialsECOG_W, window, windowDRP);
+            tempC = mu.cutdata(trialsECOG_C, window, windowDRP);
+            tempW = mu.cutdata(trialsECOG_W, window, windowDRP);
     
             nTrialC = length(tempC);
             nTrialW = length(tempW);
@@ -122,7 +122,7 @@ for aIndex = 1:length(AREAs)
     maximizeFig(FigDRP);
     sz = 80;
     for cIndex = 1:length(channels)
-        mAxe = mSubplot(FigDRP, 8, 8, cIndex);
+        mAxe = mu.subplot(FigDRP, 8, 8, cIndex);
         hold(mAxe, "on");
         V_s = [];
         W_s = [];
@@ -161,16 +161,16 @@ for aIndex = 1:length(AREAs)
     end
     scaleAxes(FigDRP, "y");
     lines = struct("Y", 0.5);
-    addLines2Axes(FigDRP, lines);
+    mu.addLines(FigDRP, lines);
 
     %% 
-    rowFcn(@(x, y) abs(x(find(y < alphaVal, 1)) - 0.5), [resDP.v], [resDP.p], "UniformOutput", false);
-    rowFcn(@(x) edges(find(x < alphaVal, 1)), [resDP.p], "UniformOutput", false);
+    mu.rowfun(@(x, y) abs(x(find(y < alphaVal, 1)) - 0.5), [resDP.v], [resDP.p], "UniformOutput", false);
+    mu.rowfun(@(x) edges(find(x < alphaVal, 1)), [resDP.p], "UniformOutput", false);
 
     %% Topo of DP
     % figure;
     % for wIndex = 1:length(resDP)
-    %     ax(wIndex) = mSubplot(1, length(resDP), wIndex, "shape", "square-min");
+    %     ax(wIndex) = mu.subplot(1, length(resDP), wIndex, "shape", "square-min");
     %     plotTopo(abs(resDP(wIndex).v - 0.5), [8, 8], "contourOpt", "on", "contourVal", resDP(wIndex).p < alphaVal, "contourTh", 0.45);
     %     % title(['[', num2str(resDP(wIndex).window(1)), ' ', num2str(resDP(wIndex).window(2)), ']']);
     %     % if wIndex == length(resDP)
@@ -185,5 +185,5 @@ for aIndex = 1:length(AREAs)
     %                    "Resolution", 600);
     % end
     % exportcolorbar(cRange, ['..\Figures\granger final output\', MONKEY, '\DM dp topo ', AREAs{aIndex}, ' colorbar.jpg']);
-    % mPrint(gcf, ['..\Figures\granger final output\', MONKEY, '\DM dp topo ', AREAs{aIndex}, '.jpg'], "-djpeg", "-r600");
+    % mu.print(gcf, ['..\Figures\granger final output\', MONKEY, '\DM dp topo ', AREAs{aIndex}, '.jpg'], "-djpeg", "-r600");
 end

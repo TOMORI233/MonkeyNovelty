@@ -24,7 +24,7 @@ varNames = fieldnames(data);
 varNames(matches(varNames, regexpPattern("^grangerspctrm.*$")) | ...
          matches(varNames, regexpPattern("^chs2Avg.*$")) | ...
          matches(varNames, regexpPattern("monkeyID"))) = [];
-parseStruct(data(1), varNames{:});
+mu.parsestruct(data(1), varNames{:});
 dirNames = fieldnames(data);
 dirNames = dirNames(matches(dirNames, regexpPattern("^grangerspctrm_.*$")));
 
@@ -95,7 +95,7 @@ for mIndex = 1:length(monkeyIDs)
         for fIndex = 2:nFreq
             temp = squeeze(rho(:, :, fIndex - 1, dIndex, mIndex));
 
-            ax(fIndex - 1, dIndex, mIndex) = mSubplot(nDir / 2, nFreq - 1, (nFreq - 1) * (dIndex - 1) + fIndex - 1, "shape", "square-min", "margin_top", 0.2, "padding_right", 0.05);
+            ax(fIndex - 1, dIndex, mIndex) = mu.subplot(nDir / 2, nFreq - 1, (nFreq - 1) * (dIndex - 1) + fIndex - 1, "shape", "square-min", "margin_top", 0.2, "padding_right", 0.05);
             imagesc("XData", edges, "YData", edges, "CData", temp);
             
             % significant in one monkey
@@ -132,7 +132,7 @@ for mIndex = 1:length(monkeyIDs)
     cb.Label.Rotation = -90;
     cb.Label.VerticalAlignment = 'bottom';
 
-    addTitle2Fig(['Predictive error | ', MONKEYs{mIndex}], "FontSize", 14, "FontWeight", "bold");
+    mu.addTitle(['Predictive error | ', MONKEYs{mIndex}], "FontSize", 14, "FontWeight", "bold");
 
     % setAxes(gcf, "Visible", "off");
     % exportgraphics(gcf, ['..\Figures\granger final output\', MONKEYs{mIndex}, '\PE GC corr-dirs.jpg'], "Resolution", 600);

@@ -18,9 +18,9 @@ GC_tuning = cellfun(@(x1) cell2mat(cellfun(@(x2) mean(grangerspctrm(chs2Avg, x1,
 
 %% time-frequency
 figure;
-plotSize = autoPlotSize(nChSource);
+plotSize = mu.autoplotsize(nChSource);
 for cIndex = 1:nChSource
-    mSubplot(plotSize(1), plotSize(2), cIndex, "padding_left", 0.02, "padding_right", 0.05);
+    mu.subplot(plotSize(1), plotSize(2), cIndex, "padding_left", 0.02, "padding_right", 0.05);
     imagesc("XData", t, "YData", f, "CData", squeeze(grangerspctrm(cIndex, :, :)));
     hold on;
     plot(t, coi, "w--");
@@ -50,14 +50,14 @@ cb.Label.FontSize = 12;
 cb.Label.FontWeight = 'bold';
 cb.Label.Rotation = -90;
 cb.Label.VerticalAlignment = 'bottom';
-addTitle2Fig([sourceArea, ' to ', targetArea, ' | channels of ', topoArea], ...
+mu.addTitle([sourceArea, ' to ', targetArea, ' | channels of ', topoArea], ...
              "FontSize", 14, "FontWeight", "bold", "HorizontalAlignment", "center");
-mPrint(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC TFR-', topoArea, '.jpg']), "-djpeg", "-r600");
+mu.print(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC TFR-', topoArea, '.jpg']), "-djpeg", "-r600");
 
 %% avg GC tuning
 % figure;
 % for fIndex = 1:length(GC_tuning)
-%     mSubplot(2, 3, fIndex, "margins", [0.1, 0.1, 0.15, 0.15]);
+%     mu.subplot(2, 3, fIndex, "margins", [0.1, 0.1, 0.15, 0.15]);
 %     plot(edges, GC_tuning{fIndex}, "Color", "b");
 %     hold on;
 %     errorbar(edges, mean(GC_tuning{fIndex}, 2), SE(GC_tuning{fIndex}, 2), "Color", "r", "LineWidth", 2);
@@ -66,7 +66,7 @@ mPrint(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC TFR-', topoA
 %     ylabel("GC");
 %     xlim([t(min(cat(2, tIdx{:}))), t(max(cat(2, tIdx{:})))]);
 % end
-% addLines2Axes(struct("X", num2cell(500 * ((1:max(t) / 500)' - 1))));
-% addTitle2Fig([sourceArea, ' to ', targetArea, ' | channels of ', topoArea], ...
+% mu.addLines(struct("X", num2cell(500 * ((1:max(t) / 500)' - 1))));
+% mu.addTitle([sourceArea, ' to ', targetArea, ' | channels of ', topoArea], ...
 %              "FontSize", 14, "FontWeight", "bold", "HorizontalAlignment", "center");
-% mPrint(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC tuning-', topoArea, '.jpg']), "-djpeg", "-r600");
+% mu.print(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC tuning-', topoArea, '.jpg']), "-djpeg", "-r600");

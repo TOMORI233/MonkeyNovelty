@@ -6,9 +6,9 @@ chs2Avg = eval(['chs2Avg', topoArea]);
 nCh = size(grangerspctrm, 2);
 
 figure;
-plotSize = autoPlotSize(nCh);
+plotSize = mu.autoplotsize(nCh);
 for cIndex = 1:nCh
-    mSubplot(plotSize(1), plotSize(2), cIndex, "padding_left", 0.02, "padding_right", 0.05);
+    mu.subplot(plotSize(1), plotSize(2), cIndex, "padding_left", 0.02, "padding_right", 0.05);
     imagesc("XData", t, "YData", f, "CData", squeeze(mean(grangerspctrm(:, cIndex, :, :), 1)));
     hold on;
     plot(t, coi, "w--");
@@ -36,15 +36,15 @@ cb.Label.FontSize = 12;
 cb.Label.FontWeight = 'bold';
 cb.Label.Rotation = -90;
 cb.Label.VerticalAlignment = 'bottom';
-addTitle2Fig([sourceArea, ' to ', targetArea, ' | channels of ', topoArea], ...
+mu.addTitle([sourceArea, ' to ', targetArea, ' | channels of ', topoArea], ...
              "FontSize", 14, "FontWeight", "bold", "HorizontalAlignment", "center");
-mPrint(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC TFR-', topoArea, '.jpg']), "-djpeg", "-r600");
+mu.print(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC TFR-', topoArea, '.jpg']), "-djpeg", "-r600");
 
 %% GC Tuning
 figure;
 tuningMean = squeeze(mean(GC_tuning, 1)); % avg across days
 for fIndex = 1:size(tuningMean, 2)
-    mSubplot(2, 3, fIndex, "margins", [0.1, 0.1, 0.15, 0.15]);
+    mu.subplot(2, 3, fIndex, "margins", [0.1, 0.1, 0.15, 0.15]);
     plot(edges, squeeze(tuningMean(chs2Avg, fIndex, :)), "Color", "b");
     hold on;
     errorbar(edges, squeeze(mean(tuningMean(chs2Avg, fIndex, :), 1)), squeeze(SE(tuningMean(:, fIndex, :), 1)), "Color", "r", "LineWidth", 2);
@@ -53,16 +53,16 @@ for fIndex = 1:size(tuningMean, 2)
     ylabel("GC");
     xlim([min(t), max(t)]);
 end
-addLines2Axes(struct("X", num2cell(500 * ((1:max(t) / 500)' - 1))));
-addTitle2Fig([sourceArea, ' to ', targetArea, ' | channels of ', topoArea], ...
+mu.addLines(struct("X", num2cell(500 * ((1:max(t) / 500)' - 1))));
+mu.addTitle([sourceArea, ' to ', targetArea, ' | channels of ', topoArea], ...
              "FontSize", 14, "FontWeight", "bold", "HorizontalAlignment", "center");
-mPrint(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC tuning-', topoArea, '.jpg']), "-djpeg", "-r600");
+mu.print(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC tuning-', topoArea, '.jpg']), "-djpeg", "-r600");
 
 figure;
 tuningMean = squeeze(mean(GC_tuning(:, chs2Avg, :, :), 2)); % avg across channels
 tuningSE = squeeze(SE(GC_tuning(:, chs2Avg, :, :), 2)); % avg across channels
 for fIndex = 1:size(tuningMean, 2)
-    mSubplot(2, 3, fIndex, "margins", [0.1, 0.1, 0.15, 0.15]);
+    mu.subplot(2, 3, fIndex, "margins", [0.1, 0.1, 0.15, 0.15]);
     errorbar(edges, squeeze(tuningMean(:, fIndex, :)), squeeze(tuningSE(:, fIndex, :)), "Color", "b");
     hold on;
     errorbar(edges, squeeze(mean(tuningMean(:, fIndex, :), 1)), squeeze(SE(tuningMean(:, fIndex, :), 1)), "Color", "r", "LineWidth", 2);
@@ -71,7 +71,7 @@ for fIndex = 1:size(tuningMean, 2)
     ylabel("GC");
     xlim([min(t), max(t)]);
 end
-addLines2Axes(struct("X", num2cell(500 * ((1:max(t) / 500)' - 1))));
-addTitle2Fig([sourceArea, ' to ', targetArea, ' | channels of ', topoArea], ...
+mu.addLines(struct("X", num2cell(500 * ((1:max(t) / 500)' - 1))));
+mu.addTitle([sourceArea, ' to ', targetArea, ' | channels of ', topoArea], ...
              "FontSize", 14, "FontWeight", "bold", "HorizontalAlignment", "center");
-mPrint(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC tuning-', topoArea, '(daily comparison).jpg']), "-djpeg", "-r600");
+mu.print(gcf, fullfile(FIGUREPATH, [sourceArea, '2', targetArea, ' GC tuning-', topoArea, '(daily comparison).jpg']), "-djpeg", "-r600");

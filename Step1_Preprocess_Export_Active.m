@@ -149,15 +149,14 @@ for mIndex = 1:length(RAWDATAPATHs)
     if ~exist(fullfile(SAVEPATHs(mIndex), strcat("PE Data_", AREAs{mIndex}, ".mat")), "file")
         trials = trialAll([trialAll.correct]);
 
-        segTime = arrayfun(@(x) x.soundOnsetSeq(1), trials);
-        trialsECOG = mu_selectWave(ECOGDataset.data, fs, segTime, windowICA, 1e6);
-        trialsECOG = selectEcog(ECOGDataset, trials, "dev onset", windowPE);
+        segTime = arrayfun(@(x) x.soundOnsetSeq(end), trials);
+        trialsECOG = mu_selectWave(ECOGDataset.data, fs, segTime, windowPE, 1e6);
 
         channels = 1:size(trialsECOG{1}, 1);
         trialsECOG = cellfun(@(x) x(channels(~ismember(channels, badChs)), :), trialsECOG, "UniformOutput", false);
-        trialsECOG = reconstructData(trialsECOG, comp, ICs);
-        trialsECOG = cellfun(@(x) insertRows(x, channels(ismember(channels, badChs))), trialsECOG, "UniformOutput", false);
-        trialsECOG = interpolateBadChs(trialsECOG, badChs);
+        trialsECOG = mu_ica_reconstructData(trialsECOG, comp, ICs);
+        trialsECOG = cellfun(@(x) mu.insertrows(x, channels(ismember(channels, badChs))), trialsECOG, "UniformOutput", false);
+        trialsECOG = mu_interpolateBadChannels(trialsECOG, badChs);
 
         [dRatioAll, dRatio] = computeDevRatio(trials);
         save(fullfile(SAVEPATHs(mIndex), strcat("PE Data_", AREAs{mIndex}, ".mat")), "trialsECOG", "dRatio", "dRatioAll", "fs", "ISI", "windowPE");
@@ -165,104 +164,105 @@ for mIndex = 1:length(RAWDATAPATHs)
 
     % Prediction
     if ~exist(fullfile(SAVEPATHs(mIndex), strcat("Prediction Data_", AREAs{mIndex}, ".mat")), "file")
-        trialsECOG = selectEcog(ECOGDataset, trialAll, "trial onset", windowP);
+        segTime = arrayfun(@(x) x.soundOnsetSeq(1), trials);
+        trialsECOG = mu_selectWave(ECOGDataset.data, fs, segTime, windowP, 1e6);
 
         channels = 1:size(trialsECOG{1}, 1);
         trialsECOG = cellfun(@(x) x(channels(~ismember(channels, badChs)), :), trialsECOG, "UniformOutput", false);
-        trialsECOG = reconstructData(trialsECOG, comp, ICs);
+        trialsECOG = mu_ica_reconstructData(trialsECOG, comp, ICs);
         trialsECOG = cellfun(@(x) insertRows(x, channels(ismember(channels, badChs))), trialsECOG, "UniformOutput", false);
-        trialsECOG = interpolateBadChs(trialsECOG, badChs);
+        trialsECOG = mu_interpolateBadChannels(trialsECOG, badChs);
 
         save(fullfile(SAVEPATHs(mIndex), strcat("Prediction Data_", AREAs{mIndex}, ".mat")), "trialsECOG", "trialAll", "fs", "ISI", "windowP");
     end
 
     % DM
-    if ~exist(fullfile(SAVEPATHs(mIndex), strcat("DM Data_", AREAs{mIndex}, ".mat")), "file")
-        [dRatioAll, dRatio] = computeDevRatio(trialAll);
-
-        load(fullfile(SAVEPATHs(mIndex), "Behavior.mat"), "trialAll", "dRatio", "dRatioAll", "RT", "ratio");
-        
-        % find two groups nearest to 0.5 push rate
-        idx1 = dsearchn(ratio, 0.5);
-        ratio(idx1) = 0;
-        idx2 = dsearchn(ratio, 0.5);
-        idx = [idx1, idx2];
-        idx(idx == 1 | idx == length(ratio)) = [];
-
-        [~, temp] = sort(ratio(idx), "ascend");
-        idx = idx(temp);
-
-        if length(idx) == 2
-            trialsECOG_C{1, 1} = selectEcog(ECOGDataset, trialAll(dRatioAll == dRatio(idx(1)) & [trialAll.correct]), "dev onset", windowDM);
-            trialsECOG_W{1, 1} = selectEcog(ECOGDataset, trialAll(dRatioAll == dRatio(idx(1)) & ~[trialAll.correct]), "dev onset", windowDM);
-            trialsECOG_C{2, 1} = selectEcog(ECOGDataset, trialAll(dRatioAll == dRatio(idx(2)) & [trialAll.correct]), "dev onset", windowDM);
-            trialsECOG_W{2, 1} = selectEcog(ECOGDataset, trialAll(dRatioAll == dRatio(idx(2)) & ~[trialAll.correct]), "dev onset", windowDM);
-
-            dRatio_selected = dRatio(idx);
-            save(fullfile(SAVEPATHs(mIndex), strcat("DM Data_", AREAs{mIndex}, ".mat")), "trialsECOG_C", "trialsECOG_W", "fs", "windowDM", "dRatio_selected");
-        else
-            disp('Excluded from decision analysis for less than 2 groups');
-        end
-        
-    end
+    % if ~exist(fullfile(SAVEPATHs(mIndex), strcat("DM Data_", AREAs{mIndex}, ".mat")), "file")
+    %     [dRatioAll, dRatio] = computeDevRatio(trialAll);
+    % 
+    %     load(fullfile(SAVEPATHs(mIndex), "Behavior.mat"), "trialAll", "dRatio", "dRatioAll", "RT", "ratio");
+    % 
+    %     % find two groups nearest to 0.5 push rate
+    %     idx1 = dsearchn(ratio, 0.5);
+    %     ratio(idx1) = 0;
+    %     idx2 = dsearchn(ratio, 0.5);
+    %     idx = [idx1, idx2];
+    %     idx(idx == 1 | idx == length(ratio)) = [];
+    % 
+    %     [~, temp] = sort(ratio(idx), "ascend");
+    %     idx = idx(temp);
+    % 
+    %     if length(idx) == 2
+    %         trialsECOG_C{1, 1} = selectEcog(ECOGDataset, trialAll(dRatioAll == dRatio(idx(1)) & [trialAll.correct]), "dev onset", windowDM);
+    %         trialsECOG_W{1, 1} = selectEcog(ECOGDataset, trialAll(dRatioAll == dRatio(idx(1)) & ~[trialAll.correct]), "dev onset", windowDM);
+    %         trialsECOG_C{2, 1} = selectEcog(ECOGDataset, trialAll(dRatioAll == dRatio(idx(2)) & [trialAll.correct]), "dev onset", windowDM);
+    %         trialsECOG_W{2, 1} = selectEcog(ECOGDataset, trialAll(dRatioAll == dRatio(idx(2)) & ~[trialAll.correct]), "dev onset", windowDM);
+    % 
+    %         dRatio_selected = dRatio(idx);
+    %         save(fullfile(SAVEPATHs(mIndex), strcat("DM Data_", AREAs{mIndex}, ".mat")), "trialsECOG_C", "trialsECOG_W", "fs", "windowDM", "dRatio_selected");
+    %     else
+    %         disp('Excluded from decision analysis for less than 2 groups');
+    %     end
+    % 
+    % end
 
     % DM zscore
-    if ~exist(fullfile(SAVEPATHs(mIndex), strcat("DM zscore Data_", AREAs{mIndex}, ".mat")), "file")
-        [dRatioAll, dRatio] = computeDevRatio(trialAll);
-
-        load(fullfile(SAVEPATHs(mIndex), "Behavior.mat"), "trialAll", "dRatio", "dRatioAll", "RT", "ratio");
-        
-        % find two groups nearest to 0.5 push rate
-        idx1 = dsearchn(ratio, 0.5);
-        ratio(idx1) = 0;
-        idx2 = dsearchn(ratio, 0.5);
-        idx = [idx1, idx2];
-        idx(idx == 1 | idx == length(ratio)) = [];
-
-        trialsECOG_C = [];
-        trialsECOG_W = [];
-        for dIndex = idx
-            trials = trialAll(dRatioAll == dRatio(dIndex));
-            trialsECOG = selectEcog(ECOGDataset, trials, "dev onset", windowDM);
-
-            % Common average referencing - CAR
-            trialsECOG = cellfun(@(x) x - mean(x, 1), trialsECOG, "UniformOutput", false);
-    
-            % Orthogonal source derivation
-            trialsECOG = cellfun(@(x) cell2mat(rowFcn(@(y, z) y - mean(x(z.neighbch, :), 1), x, neighbours, "UniformOutput", false)), trialsECOG, "UniformOutput", false);
-            
-            % zscore at trial level for each channel
-            trialsECOG = changeCellRowNum(cellfun(@zscore, changeCellRowNum(trialsECOG), "UniformOutput", false));
-
-            % Classification
-            trialsECOG_W = [trialsECOG_W; trialsECOG(~[trials.correct])];
-            trialsECOG_C = [trialsECOG_C; trialsECOG([trials.correct])];
-        end
-
-        % chData(1).chMean = calchMean(trialsECOG_C);
-        % chData(1).chErr = calchErr(trialsECOG_C);
-        % chData(1).color = "r";
-        % chData(1).legend = "Correct";
-        % chData(2).chMean = calchMean(trialsECOG_W);
-        % chData(2).chErr = calchErr(trialsECOG_W);
-        % chData(2).color = "k";
-        % chData(2).legend = "Incorrect";
-        % plotRawWaveMulti(chData, windowDM);
-        % scaleAxes("x", [0, 800]);
-        % scaleAxes("y", "on", "symOpt", "max");
-
-        dRatio_selected = dRatio(idx);
-        save(fullfile(SAVEPATHs(mIndex), strcat("DM zscore Data_", AREAs{mIndex}, ".mat")), "trialsECOG_C", "trialsECOG_W", "fs", "windowDM", "dRatio_selected");
-    end
-
-    % Push
-    if ~exist(fullfile(SAVEPATHs(mIndex), strcat("Push Data_", AREAs{mIndex}, ".mat")), "file")
-        [dRatioAll, dRatio] = computeDevRatio(trialAll);
-        trials = trialAll([trialAll.correct] & dRatioAll ~= dRatio(1));
-        trialsECOG = selectEcog(ECOGDataset, trials, "push onset", windowPush);
-
-        [dRatioAll, dRatio] = computeDevRatio(trials);
-        save(fullfile(SAVEPATHs(mIndex), strcat("Push Data_", AREAs{mIndex}, ".mat")), "trialsECOG", "dRatio", "dRatioAll", "fs", "ISI", "windowPush");
-    end
+    % if ~exist(fullfile(SAVEPATHs(mIndex), strcat("DM zscore Data_", AREAs{mIndex}, ".mat")), "file")
+    %     [dRatioAll, dRatio] = computeDevRatio(trialAll);
+    % 
+    %     load(fullfile(SAVEPATHs(mIndex), "Behavior.mat"), "trialAll", "dRatio", "dRatioAll", "RT", "ratio");
+    % 
+    %     % find two groups nearest to 0.5 push rate
+    %     idx1 = dsearchn(ratio, 0.5);
+    %     ratio(idx1) = 0;
+    %     idx2 = dsearchn(ratio, 0.5);
+    %     idx = [idx1, idx2];
+    %     idx(idx == 1 | idx == length(ratio)) = [];
+    % 
+    %     trialsECOG_C = [];
+    %     trialsECOG_W = [];
+    %     for dIndex = idx
+    %         trials = trialAll(dRatioAll == dRatio(dIndex));
+    %         trialsECOG = selectEcog(ECOGDataset, trials, "dev onset", windowDM);
+    % 
+    %         % Common average referencing - CAR
+    %         trialsECOG = cellfun(@(x) x - mean(x, 1), trialsECOG, "UniformOutput", false);
+    % 
+    %         % Orthogonal source derivation
+    %         trialsECOG = cellfun(@(x) cell2mat(mu.rowfun(@(y, z) y - mean(x(z.neighbch, :), 1), x, neighbours, "UniformOutput", false)), trialsECOG, "UniformOutput", false);
+    % 
+    %         % zscore at trial level for each channel
+    %         trialsECOG = changeCellRowNum(cellfun(@zscore, changeCellRowNum(trialsECOG), "UniformOutput", false));
+    % 
+    %         % Classification
+    %         trialsECOG_W = [trialsECOG_W; trialsECOG(~[trials.correct])];
+    %         trialsECOG_C = [trialsECOG_C; trialsECOG([trials.correct])];
+    %     end
+    % 
+    %     % chData(1).chMean = calchMean(trialsECOG_C);
+    %     % chData(1).chErr = calchErr(trialsECOG_C);
+    %     % chData(1).color = "r";
+    %     % chData(1).legend = "Correct";
+    %     % chData(2).chMean = calchMean(trialsECOG_W);
+    %     % chData(2).chErr = calchErr(trialsECOG_W);
+    %     % chData(2).color = "k";
+    %     % chData(2).legend = "Incorrect";
+    %     % plotRawWaveMulti(chData, windowDM);
+    %     % scaleAxes("x", [0, 800]);
+    %     % scaleAxes("y", "on", "symOpt", "max");
+    % 
+    %     dRatio_selected = dRatio(idx);
+    %     save(fullfile(SAVEPATHs(mIndex), strcat("DM zscore Data_", AREAs{mIndex}, ".mat")), "trialsECOG_C", "trialsECOG_W", "fs", "windowDM", "dRatio_selected");
+    % end
+    % 
+    % % Push
+    % if ~exist(fullfile(SAVEPATHs(mIndex), strcat("Push Data_", AREAs{mIndex}, ".mat")), "file")
+    %     [dRatioAll, dRatio] = computeDevRatio(trialAll);
+    %     trials = trialAll([trialAll.correct] & dRatioAll ~= dRatio(1));
+    %     trialsECOG = selectEcog(ECOGDataset, trials, "push onset", windowPush);
+    % 
+    %     [dRatioAll, dRatio] = computeDevRatio(trials);
+    %     save(fullfile(SAVEPATHs(mIndex), strcat("Push Data_", AREAs{mIndex}, ".mat")), "trialsECOG", "dRatio", "dRatioAll", "fs", "ISI", "windowPush");
+    % end
 
 end

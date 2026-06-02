@@ -30,8 +30,8 @@ for mIndex = 1:length(RAWDATAPATHs)
     FigRawWave = plotRawWaveMulti(chData, windowPE);
     scaleAxes(FigRawWave, "x", [0, 800]);
     scaleAxes(FigRawWave, "y", "on", "symOpt", "max");
-    addLines2Axes(FigRawWave, struct("X", 0));
-    mPrint(FigRawWave, fullfile(FIGUREPATHs(mIndex), ['Raw wave PE-', AREAs{mIndex}, '.jpg']), "-djpeg", "-r300");
+    mu.addLines(FigRawWave, struct("X", 0));
+    mu.print(FigRawWave, fullfile(FIGUREPATHs(mIndex), ['Raw wave PE-', AREAs{mIndex}, '.jpg']), "-djpeg", "-r300");
 
     temp = dir(fullfile(CWTPATHs(mIndex), strcat("cwtres_", AREAs{mIndex}, "-CH*.mat")));
     load(fullfile(temp(1).folder, temp(1).name), "f", "coi");
@@ -41,6 +41,6 @@ for mIndex = 1:length(RAWDATAPATHs)
     FigTFR_std = plotTFA(cwtres(dRatioAll == dRatio(1), :, :, :), f, coi, windowPE, ['STD (N=', num2str(sum(dRatioAll == dRatio(1))), ')']);
     scaleAxes([FigTFR_dev, FigTFR_std], "x", [-500, 800]);
     scaleAxes([FigTFR_dev, FigTFR_std], "c", "on");
-    mPrint(FigTFR_dev, fullfile(FIGUREPATHs(mIndex), ['TFR PE dev-', AREAs{mIndex}, '.jpg']), "-djpeg", "-r300");
-    mPrint(FigTFR_std, fullfile(FIGUREPATHs(mIndex), ['TFR PE std-', AREAs{mIndex}, '.jpg']), "-djpeg", "-r300");
+    mu.print(FigTFR_dev, fullfile(FIGUREPATHs(mIndex), ['TFR PE dev-', AREAs{mIndex}, '.jpg']), "-djpeg", "-r300");
+    mu.print(FigTFR_std, fullfile(FIGUREPATHs(mIndex), ['TFR PE std-', AREAs{mIndex}, '.jpg']), "-djpeg", "-r300");
 end

@@ -40,14 +40,14 @@ for index = 1:length(nSTDs)
     windowNew = [0, ISI * nSTDs(index)];
     tIdx = find(t0 >= windowNew(1), 1):find(t0 >= windowNew(2), 1);
     t = t0(tIdx);
-    trialsECOG_temp = cutData(trialsECOG_temp, windowP, windowNew);
+    trialsECOG_temp = mu.cutdata(trialsECOG_temp, windowP, windowNew);
     nTime = size(trialsECOG_temp{1}, 2);
     nCh = size(trialsECOG_temp{1}, 1);
     nPad = fix((T / 1000 * fs + 1 - nTime) / 2);
     trialsECOG_temp = cellfun(@(x) wextend(2, 'zpd', x, [0, nPad]), trialsECOG_temp, "UniformOutput", false);
     
     % init t, f and coi
-    [~, f, coi] = cwtAny(trialsECOG_temp{1}(1, :), fs, "mode", "CPU");
+    [~, f, coi] = mu.cwt(trialsECOG_temp{1}(1, :), fs, "mode", "CPU");
     fIdx = dsearchn(f, fRange(:));
     fIdx = min(fIdx):max(fIdx);
     f = f(fIdx);
@@ -60,7 +60,7 @@ for index = 1:length(nSTDs)
             continue;
         end
         temp = cellfun(@(x) x(cIndex, :), trialsECOG_temp, "UniformOutput", false);
-        cwtres = cwtAny(temp, fs, 20, "mode", "GPU", "outType", "power");
+        cwtres = mu.cwt(temp, fs, 20, "mode", "GPU", "outType", "amp");
         cwtres = cwtres(:, :, fIdx, nPad + 1:nPad + nTime);
         cwtres = squeeze(cwtres);
         save(fullfile(SAVEPATH, ['cwtres_AC-CH', ord(cIndex, :), '.mat']), "cwtres", "f", "coi", "t", "fs", "-v7.3");
@@ -80,14 +80,14 @@ for index = 1:length(nSTDs)
     windowNew = [0, ISI * nSTDs(index)];
     tIdx = find(t0 >= windowNew(1), 1):find(t0 >= windowNew(2), 1);
     t = t0(tIdx);
-    trialsECOG_temp = cutData(trialsECOG_temp, windowP, windowNew);
+    trialsECOG_temp = mu.cutdata(trialsECOG_temp, windowP, windowNew);
     nTime = size(trialsECOG_temp{1}, 2);
     nCh = size(trialsECOG_temp{1}, 1);
     nPad = fix((T / 1000 * fs + 1 - nTime) / 2);
     trialsECOG_temp = cellfun(@(x) wextend(2, 'zpd', x, [0, nPad]), trialsECOG_temp, "UniformOutput", false);
     
     % init t, f and coi
-    [~, f, coi] = cwtAny(trialsECOG_temp{1}(1, :), fs, "mode", "CPU");
+    [~, f, coi] = mu.cwt(trialsECOG_temp{1}(1, :), fs, "mode", "CPU");
     fIdx = dsearchn(f, fRange(:));
     fIdx = min(fIdx):max(fIdx);
     f = f(fIdx);
@@ -100,7 +100,7 @@ for index = 1:length(nSTDs)
             continue;
         end
         temp = cellfun(@(x) x(cIndex, :), trialsECOG_temp, "UniformOutput", false);
-        cwtres = cwtAny(temp, fs, 20, "mode", "GPU", "outType", "power");
+        cwtres = mu.cwt(temp, fs, 20, "mode", "GPU", "outType", "amp");
         cwtres = cwtres(:, :, fIdx, nPad + 1:nPad + nTime);
         cwtres = squeeze(cwtres);
         save(fullfile(SAVEPATH, ['cwtres_PFC-CH', ord(cIndex, :), '.mat']), "cwtres", "f", "coi", "t", "fs", "-v7.3");

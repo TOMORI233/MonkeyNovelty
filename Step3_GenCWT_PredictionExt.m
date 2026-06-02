@@ -31,13 +31,13 @@ for mIndex = 1:length(RAWDATAPATHs)
         t = t0(tIdx);
 
         % tailor and pad
-        trialsECOG_temp = cutData(trialsECOG([trialAll.stdNum] == nSTDs(sIndex)), windowP, windowNew);
+        trialsECOG_temp = mu.cutdata(trialsECOG([trialAll.stdNum] == nSTDs(sIndex)), windowP, windowNew);
         nTime = size(trialsECOG_temp{1}, 2);
         nPad = fix((T / 1000 * fs + 1 - nTime) / 2);
         trialsECOG_temp = cellfun(@(x) wextend(2, 'zpd', x, [0, nPad]), trialsECOG_temp, "UniformOutput", false);
 
         % init t, f and coi
-        [~, f, coi] = cwtAny(trialsECOG_temp{1}(1, :), fs, "mode", "CPU");
+        [~, f, coi] = mu.cwt(trialsECOG_temp{1}(1, :), fs, "mode", "CPU");
         fIdx = dsearchn(f, fRange(:));
         fIdx = min(fIdx):max(fIdx);
         f = f(fIdx);
@@ -49,7 +49,7 @@ for mIndex = 1:length(RAWDATAPATHs)
                 continue;
             end
             temp = cellfun(@(x) x(cIndex, :), trialsECOG_temp, "UniformOutput", false);
-            temp = cwtAny(temp, fs, 20, "mode", "GPU");
+            temp = mu.cwt(temp, fs, 20, "mode", "GPU");
             cwtres = temp(:, :, fIdx, nPad + 1:nPad + nTime);
             save(fullfile(SAVEPATH, ['cwtres_', AREAs{mIndex}, '-CH', ord(cIndex, :), '.mat']), "cwtres", "f", "coi", "t", "fs", "-v7.3");
         end

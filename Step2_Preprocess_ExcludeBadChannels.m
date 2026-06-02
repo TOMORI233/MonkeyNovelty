@@ -18,5 +18,5 @@ badChsXX_AC = unique(cat(2, badChsXX_AC_all.badChs));
 badChsXX_PFC_all = cellfun(@load, paths(~idx1 & ~idx2));
 badChsXX_PFC = unique(cat(2, badChsXX_PFC_all.badChs));
 
-varNames = fieldnames(getVarsFromWorkspace("^badChs.*$"));
+varNames = fieldnames(mu.getVarsFromWorkspace("^badChs.*$"));
 save("private\badChs.mat", varNames{:});

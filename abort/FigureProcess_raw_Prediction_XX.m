@@ -40,7 +40,7 @@ trialsECOG_PFC = cat(1, dataRawPFC.trialsECOG);
 channelsAC = 1:size(trialsECOG_AC{1}, 1);
 channelsPFC = 1:size(trialsECOG_PFC{1}, 1);
 
-[~, temp] = cellfun(@(x) getLastDirPath(x, 2), CWTPATHsAC, "UniformOutput", false);
+[~, temp] = cellfun(@(x) mu.getlastpath(x, 2), CWTPATHsAC, "UniformOutput", false);
 stdNums = cellfun(@(x) str2double(x{end}), temp);
 
 %% Example channel
@@ -57,7 +57,7 @@ for index = 1:length(nSTDs)
     chErr = chErr(exampleChAC, tIdx);
     tTemp = t0(tIdx);
 
-    mAxes(index, 1) = mSubplot(length(nSTDs), 2, 2 * index - 1);
+    mAxes(index, 1) = mu.subplot(length(nSTDs), 2, 2 * index - 1);
     hold on;
     y1 = chMean + chErr;
     y2 = chMean - chErr;
@@ -70,7 +70,7 @@ for index = 1:length(nSTDs)
     temp = CWTPATHsAC(contains(CWTPATHsAC, ['\', num2str(nSTDs(index)), '\cwtres_AC-CH', ord(exampleChAC, :)]));
     load(temp{1}, "cwtres", "f", "t");
     cwtres = squeeze(mean(cwtres, 1));
-    mAxes(index, 2) = mSubplot(length(nSTDs), 2, 2 * index);
+    mAxes(index, 2) = mu.subplot(length(nSTDs), 2, 2 * index);
     imagesc("XData", t, "YData", f, "CData", cwtres);
     set(gca, "YScale", "log");
     set(gca, "YLimitMethod", "tight");
@@ -93,8 +93,8 @@ colormap('jet');
 scaleAxes(mAxes, "x", [0, ISI * max(nSTDs)]);
 scaleAxes(mAxes(:, 1), "y", "on", "symOpt", "max");
 scaleAxes(mAxes(:, 2), "c", "on");
-addLines2Axes(mAxes(:, 1), struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 2, "color", "k"));
-addLines2Axes(mAxes(:, 2), struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 2, "color", "w"));
+mu.addLines(mAxes(:, 1), struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 2, "color", "k"));
+mu.addLines(mAxes(:, 2), struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 2, "color", "w"));
 
 % PFC
 figure("Color", "w");
@@ -109,7 +109,7 @@ for index = 1:length(nSTDs)
     chErr = chErr(exampleChPFC, tIdx);
     tTemp = t0(tIdx);
 
-    mAxes(index, 1) = mSubplot(length(nSTDs), 2, 2 * index - 1);
+    mAxes(index, 1) = mu.subplot(length(nSTDs), 2, 2 * index - 1);
     hold on;
     y1 = chMean + chErr;
     y2 = chMean - chErr;
@@ -122,7 +122,7 @@ for index = 1:length(nSTDs)
     temp = CWTPATHsPFC(contains(CWTPATHsPFC, ['\', num2str(nSTDs(index)), '\cwtres_PFC-CH', ord(exampleChPFC, :)]));
     load(temp{1}, "cwtres", "f", "t");
     cwtres = squeeze(mean(cwtres, 1));
-    mAxes(index, 2) = mSubplot(length(nSTDs), 2, 2 * index);
+    mAxes(index, 2) = mu.subplot(length(nSTDs), 2, 2 * index);
     imagesc("XData", t, "YData", f, "CData", cwtres);
     set(gca, "YScale", "log");
     set(gca, "YLimitMethod", "tight");
@@ -145,8 +145,8 @@ colormap('jet');
 scaleAxes(mAxes, "x", [0, ISI * max(nSTDs)]);
 scaleAxes(mAxes(:, 1), "y", "on", "symOpt", "max");
 scaleAxes(mAxes(:, 2), "c", "on");
-addLines2Axes(mAxes(:, 1), struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 2, "color", "k"));
-addLines2Axes(mAxes(:, 2), struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 2, "color", "w"));
+mu.addLines(mAxes(:, 1), struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 2, "color", "k"));
+mu.addLines(mAxes(:, 2), struct("X", num2cell(ISI * (1:max(nSTDs) - 1)'), "width", 2, "color", "w"));
 
 %% Prediction tuning
 foi = 1000 / ISI + [-0.3, 0.3];
@@ -171,15 +171,15 @@ else
         temp = cat(3, temp{:});
         temp = permute(temp, [3, 1, 2]);
         plotTFA(temp, f, coi, [min(t), max(t)]);
-        addLines2Axes(struct("X", num2cell(ISI * orders(1:nSTDs(index))'), "color", "w"));
-        mPrint(gcf, ['..\Figures\granger final output\XX\Prediction TFR AC nstd-', num2str(nSTDs(index)), '.jpg'], '-djpeg', '-r600');
+        mu.addLines(struct("X", num2cell(ISI * orders(1:nSTDs(index))'), "color", "w"));
+        mu.print(gcf, ['..\Figures\granger final output\XX\Prediction TFR AC nstd-', num2str(nSTDs(index)), '.jpg'], '-djpeg', '-r600');
     
         temp = arrayfun(@(x) squeeze(mean(x.cwtres, 1)), dataCwtPFC(idx), "UniformOutput", false);
         temp = cat(3, temp{:});
         temp = permute(temp, [3, 1, 2]);
         plotTFA(temp, f, coi, [min(t), max(t)]);
-        addLines2Axes(struct("X", num2cell(ISI * orders(1:nSTDs(index))'), "color", "w"));
-        mPrint(gcf, ['..\Figures\granger final output\XX\Prediction TFR PFC nstd-', num2str(nSTDs(index)), '.jpg'], '-djpeg', '-r600');
+        mu.addLines(struct("X", num2cell(ISI * orders(1:nSTDs(index))'), "color", "w"));
+        mu.print(gcf, ['..\Figures\granger final output\XX\Prediction TFR PFC nstd-', num2str(nSTDs(index)), '.jpg'], '-djpeg', '-r600');
     end
 
     % AC
@@ -189,7 +189,7 @@ else
         temp = arrayfun(@(x) x.cwtres(:, fIdx, x.t >= ISI * (orders(index) - 1) & x.t <= ISI * orders(index)), temp, "UniformOutput", false);
         temp = reshape(temp, 64, []);
         temp = cellfun(@(x) squeeze(mean(x, [2, 3])), temp, "UniformOutput", false);
-        temp = rowFcn(@(x) cat(1, x{:}), temp, "UniformOutput", false);
+        temp = mu.rowfun(@(x) cat(1, x{:}), temp, "UniformOutput", false);
         temp = cat(2, temp{:})'; % chan_trial
         tuningAC{index} = temp;
         tuningMeanAC{index} = mean(temp, 2);
@@ -203,7 +203,7 @@ else
         temp = arrayfun(@(x) x.cwtres(:, fIdx, x.t >= ISI * (orders(index) - 1) & x.t <= ISI * orders(index)), temp, "UniformOutput", false);
         temp = reshape(temp, 64, []);
         temp = cellfun(@(x) squeeze(mean(x, [2, 3])), temp, "UniformOutput", false);
-        temp = rowFcn(@(x) cat(1, x{:}), temp, "UniformOutput", false);
+        temp = mu.rowfun(@(x) cat(1, x{:}), temp, "UniformOutput", false);
         temp = cat(2, temp{:})'; % chan_trial
         tuningPFC{index} = temp;
         tuningMeanPFC{index} = mean(temp, 2);
@@ -216,7 +216,7 @@ end
 
 % plot
 figure;
-mSubplot(1, 2, 1, "shape", "square-min");
+mu.subplot(1, 2, 1, "shape", "square-min");
 Y = cat(2, tuningMeanAC{:});
 E = cat(2, tuningErrAC{:});
 errorbar(orders(1:end - 1), Y(channelsAC ~= exampleChAC, :), E(channelsAC ~= exampleChAC, :), "Color", "k", "LineWidth", 1);
@@ -227,7 +227,7 @@ xlabel("Order of standard sound");
 ylabel("Power of FOI (\muV^2)");
 title('AC');
 
-mSubplot(1, 2, 2, "shape", "square-min");
+mu.subplot(1, 2, 2, "shape", "square-min");
 Y = cat(2, tuningMeanPFC{:});
 E = cat(2, tuningErrPFC{:});
 errorbar(orders(1:end - 1), Y(channelsPFC ~= exampleChPFC, :), E(channelsPFC ~= exampleChPFC, :), "Color", "k", "LineWidth", 1);
@@ -240,21 +240,21 @@ title('PFC');
 
 %% 
 idx = 3:6;
-G = rowFcn(@(x, y) y * ones(size(x{1}, 2), 1), tuningAC(idx), orders(idx)', "UniformOutput", false);
+G = mu.rowfun(@(x, y) y * ones(size(x{1}, 2), 1), tuningAC(idx), orders(idx)', "UniformOutput", false);
 G = cat(1, G{:});
 Y = cat(2, tuningAC{idx});
-[rhoAC, pAC] = rowFcn(@(x) corr(x', G, "type", "Pearson", "tail", "both"), Y);
+[rhoAC, pAC] = mu.rowfun(@(x) corr(x', G, "type", "Pearson", "tail", "both"), Y);
 
-G = rowFcn(@(x, y) y * ones(size(x{1}, 2), 1), tuningPFC(idx), orders(idx)', "UniformOutput", false);
+G = mu.rowfun(@(x, y) y * ones(size(x{1}, 2), 1), tuningPFC(idx), orders(idx)', "UniformOutput", false);
 G = cat(1, G{:});
 Y = cat(2, tuningPFC{idx});
-[rhoPFC, pPFC] = rowFcn(@(x) corr(x', G, "type", "Pearson", "tail", "both"), Y);
+[rhoPFC, pPFC] = mu.rowfun(@(x) corr(x', G, "type", "Pearson", "tail", "both"), Y);
 
 figure;
-ax1 = mSubplot(1, 2, 1, 0.8, "shape", "square-min");
+ax1 = mu.subplot(1, 2, 1, 0.8, "shape", "square-min");
 plotTopo(ax1, rhoAC, [8, 8], "contourOpt", "on", "contourVal", pAC < alphaVal, "contourTh", 0.6);
 
-ax2 = mSubplot(1, 2, 2, 0.8, "shape", "square-min");
+ax2 = mu.subplot(1, 2, 2, 0.8, "shape", "square-min");
 plotTopo(ax2, rhoPFC, [8, 8], "contourOpt", "on", "contourVal", pPFC < alphaVal);
 cb = mColorbar;
 cb.Label.String = 'Spearman''s \rho';

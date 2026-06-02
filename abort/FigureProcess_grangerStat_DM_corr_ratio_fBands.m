@@ -20,7 +20,7 @@ varNames = fieldnames(data);
 varNames(matches(varNames, regexpPattern("^grangerspctrm.*$")) | ...
          matches(varNames, regexpPattern("^chs2Avg.*$")) | ...
          matches(varNames, regexpPattern("monkeyID"))) = [];
-parseStruct(data(1), varNames{:});
+mu.parsestruct(data(1), varNames{:});
 dirNames = fieldnames(data);
 dirNames = dirNames(matches(dirNames, regexpPattern("^grangerspctrm_.*$")));
 
@@ -86,7 +86,7 @@ for mIndex = 1:length(monkeyIDs)
     figure;
     for dIndex = 1:nDir
         for fIndex = 1:nFreq
-            ax(fIndex, dIndex, mIndex) = mSubplot(length(dirNames), nFreq, nFreq * (dIndex - 1) + fIndex, "shape", "square-min", "margin_top", 0.2);
+            ax(fIndex, dIndex, mIndex) = mu.subplot(length(dirNames), nFreq, nFreq * (dIndex - 1) + fIndex, "shape", "square-min", "margin_top", 0.2);
             temp = squeeze(rho(:, :, fIndex, dIndex, mIndex));
             imagesc("XData", edges, "YData", edges, "CData", temp);
             
@@ -119,11 +119,11 @@ for mIndex = 1:length(monkeyIDs)
     cb.Label.Rotation = -90;
     cb.Label.VerticalAlignment = 'bottom';
 
-    addTitle2Fig(['Decision making | ', MONKEYs{mIndex}], "FontSize", 14, "FontWeight", "bold");
+    mu.addTitle(['Decision making | ', MONKEYs{mIndex}], "FontSize", 14, "FontWeight", "bold");
 
     % temp = ['..\Figures\granger final output\', MONKEYs{mIndex}, '\DM GC corr.jpg'];
     % mkdir(fileparts(temp));
-    % mPrint(gcf, temp, "-djpeg", "-r600");
+    % mu.print(gcf, temp, "-djpeg", "-r600");
 end
 
 %% 
@@ -141,7 +141,7 @@ end
 % export colorbar
 for mIndex = 1:length(MONKEYs)
     figure;
-    mSubplot(1, 1, 1, 0.2);
+    mu.subplot(1, 1, 1, 0.2);
     clim(cRange(mIndex, :));
     colorbar;
     colormap('jet');

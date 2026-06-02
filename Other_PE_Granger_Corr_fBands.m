@@ -24,7 +24,7 @@ varNames = fieldnames(data);
 varNames(matches(varNames, regexpPattern("^grangerspctrm.*$")) | ...
          matches(varNames, regexpPattern("^chs2Avg.*$")) | ...
          matches(varNames, regexpPattern("monkeyID"))) = [];
-mu.parsestruct(data(1), varNames{:});
+mu.mu.parsestruct(data(1), varNames{:});
 dirNames = fieldnames(data);
 dirNames = dirNames(matches(dirNames, regexpPattern("^grangerspctrm_.*$")));
 

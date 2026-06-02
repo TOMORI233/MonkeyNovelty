@@ -3,7 +3,7 @@ ccc;
 STATPATHs = dir("..\MAT Data\granger statistics\Push\**\average\**\grangerstat.mat");
 STATPATHs = arrayfun(@(x) fullfile(x.folder, x.name), STATPATHs, "UniformOutput", false);
 
-[~, temp] = cellfun(@(x) getLastDirPath(x, 4), STATPATHs, "UniformOutput", false);
+[~, temp] = cellfun(@(x) mu.getlastpath(x, 4), STATPATHs, "UniformOutput", false);
 MONKEYs = cellfun(@(x) x{end - 1}, temp, "UniformOutput", false);
 
 %% 
@@ -19,7 +19,7 @@ MONKEY = unique(MONKEYs);
 for mIndex = 1:length(MONKEY)
     PATHs = STATPATHs(strcmp(MONKEYs, MONKEY{mIndex}));
 
-    [~, temp] = cellfun(@(x) getLastDirPath(x, 4), PATHs, "UniformOutput", false);
+    [~, temp] = cellfun(@(x) mu.getlastpath(x, 4), PATHs, "UniformOutput", false);
     RATIOs = cellfun(@(x) x{1}, temp, "UniformOutput", false);
 
     chs2AvgAC = eval([MONKEY{mIndex}, '_chs2AvgAC']);
@@ -43,7 +43,7 @@ for mIndex = 1:length(MONKEY)
             % grangerspctrm = grangerspctrmSTD;
             % section_granger_categorization;
             % for fIndex = 1:length(fRanges)
-            %     ax1(fIndex) = mSubplot(3, length(fRanges), fIndex, "shape", "square-min");
+            %     ax1(fIndex) = mu.subplot(3, length(fRanges), fIndex, "shape", "square-min");
             %     temp = eval(dirNames{dIndex});
             %     plotTopo(squeeze(temp(:, fIndex, end - 1)), "contourOpt", "off");
             %     title(fBands{fIndex});
@@ -58,7 +58,7 @@ for mIndex = 1:length(MONKEY)
             % grangerspctrm = grangerspctrmDEV;
             % section_granger_categorization;
             % for fIndex = 1:length(fRanges)
-            %     ax2(fIndex) = mSubplot(3, length(fRanges), length(fRanges) + fIndex, "shape", "square-min");
+            %     ax2(fIndex) = mu.subplot(3, length(fRanges), length(fRanges) + fIndex, "shape", "square-min");
             %     temp = eval(dirNames{dIndex});
             %     plotTopo(squeeze(temp(:, fIndex, end - 1)), "contourOpt", "off");
             %     if fIndex == 1
@@ -73,7 +73,7 @@ for mIndex = 1:length(MONKEY)
             grangerspctrm = grangerspctrmPush - grangerspctrmStart;
             section_granger_categorization;
             for fIndex = 1:length(fRanges)
-                ax(length(fRanges) * (dIndex - 1) + fIndex) = mSubplot(length(dirNames), length(fRanges), length(fRanges) * (dIndex - 1) + fIndex, "shape", "square-min");
+                ax(length(fRanges) * (dIndex - 1) + fIndex) = mu.subplot(length(dirNames), length(fRanges), length(fRanges) * (dIndex - 1) + fIndex, "shape", "square-min");
                 temp = eval(dirNames{dIndex});
                 plotTopo(squeeze(temp(:, fIndex, selectIdx)), "contourOpt", "on", "contourVal", squeeze(p{dIndex}(:, fIndex, selectIdx) < alphaVal));
                 
@@ -87,7 +87,7 @@ for mIndex = 1:length(MONKEY)
 
                 plotLayout(gca, posIndex);
 
-                mSubplot(16, length(fRanges), 15 * length(fRanges) + fIndex, "shape", "square-min", "padding_bottom", 0.01);
+                mu.subplot(16, length(fRanges), 15 * length(fRanges) + fIndex, "shape", "square-min", "padding_bottom", 0.01);
                 plotTopo(double(squeeze(p{dIndex}(:, fIndex, selectIdx) < alphaVal)), "contourOpt", "off");
                 clim([0, 1]);
             end
@@ -96,7 +96,7 @@ for mIndex = 1:length(MONKEY)
         end
 
         scaleAxes(ax, "c", "off", "symOpt", "max");
-        addTitle2Fig([MONKEY{mIndex}, ' | ratio=', RATIOs{rIndex}, ' | [', char(numstrcat(tRanges{selectIdx}, ' ')), ']'], ...
+        mu.addTitle([MONKEY{mIndex}, ' | ratio=', RATIOs{rIndex}, ' | [', char(numstrcat(tRanges{selectIdx}, ' ')), ']'], ...
                      "FontSize", 14, "FontWeight", "bold", "HorizontalAlignment", "center");
 
     end

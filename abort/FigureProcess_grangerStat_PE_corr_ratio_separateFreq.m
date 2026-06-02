@@ -22,7 +22,7 @@ varNames = fieldnames(data);
 varNames(matches(varNames, regexpPattern("^grangerspctrm.*$")) | ...
          matches(varNames, regexpPattern("^chs2Avg.*$")) | ...
          matches(varNames, regexpPattern("monkeyID"))) = [];
-parseStruct(data(1), varNames{:});
+mu.parsestruct(data(1), varNames{:});
 dirNames = fieldnames(data);
 dirNames = dirNames(matches(dirNames, regexpPattern("^grangerspctrm_.*$")));
 
@@ -68,13 +68,13 @@ end
 
 %%
 mask = p < alphaVal;
-plotsize = autoPlotSize(length(f));
+plotsize = mu.autoplotsize(length(f));
 
 for mIndex = 1:size(rho, 6)
     for dIndex = 1:size(rho, 4)
         figure;
         for fIndex = 1:size(rho, 3)
-            mSubplot(plotsize(1),plotsize(2),fIndex,"shape","square-min");
+            mu.subplot(plotsize(1),plotsize(2),fIndex,"shape","square-min");
             imagesc("XData", t, "YData", t, ...
                     "CData", squeeze(mean(rho(:, :, fIndex, dIndex, :, mIndex) .* mask(:, :, fIndex, dIndex, :, mIndex), 5)));
             title(num2str(f(fIndex)));
@@ -91,8 +91,8 @@ for mIndex = 1:size(rho, 6)
         cb.Label.Rotation = -90;
         cb.Label.VerticalAlignment = 'bottom';
         scaleAxes("c", "off", [0, inf]);
-        addTitle2Fig([dirs{dIndex}, ' of ', MONKEYs{mIndex}]);
-        mPrint(gcf, ['..\Figures\granger final output\PE ', dirNames{dIndex}, ' of ', MONKEYs{mIndex}, '.jpg'], "-djpeg", "-r600");
+        mu.addTitle([dirs{dIndex}, ' of ', MONKEYs{mIndex}]);
+        mu.print(gcf, ['..\Figures\granger final output\PE ', dirNames{dIndex}, ' of ', MONKEYs{mIndex}, '.jpg'], "-djpeg", "-r600");
     end
 end
 
@@ -115,7 +115,7 @@ for mIndex = 1:size(rho_avg, 5)
     figure;
     for dIndex = 1:size(rho_avg, 4)
         for fIndex = 1:size(rho_avg, 3)
-            mSubplot(size(rho_avg, 4), size(rho_avg, 3), (dIndex - 1) * size(rho_avg, 3) + fIndex, "shape", "square-min");
+            mu.subplot(size(rho_avg, 4), size(rho_avg, 3), (dIndex - 1) * size(rho_avg, 3) + fIndex, "shape", "square-min");
             imagesc("XData", t, "YData", t, ...
                     "CData", squeeze(rho_avg(:,:,fIndex,dIndex,mIndex) .* (p_Fisher(:,:,fIndex,dIndex,mIndex) < alphaVal / length(t) ^ 2)));
             if dIndex == 1
@@ -136,5 +136,5 @@ for mIndex = 1:size(rho_avg, 5)
     cb.Label.Rotation = -90;
     cb.Label.VerticalAlignment = 'bottom';
     scaleAxes("c", "off", [0, inf]);
-    addTitle2Fig(MONKEYs{mIndex});
+    mu.addTitle(MONKEYs{mIndex});
 end

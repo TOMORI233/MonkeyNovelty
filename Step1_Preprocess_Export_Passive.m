@@ -27,7 +27,8 @@ for mIndex = 1:length(RAWDATAPATHs)
 
     if ~exist(fullfile(SAVEPATHs(mIndex), strcat("Exclude_", AREAs{mIndex}, ".mat")), "file")
         load(RAWDATAPATHs(mIndex), "ECOGDataset", "trialAll");
-        trialsECOG = selectEcog(ECOGDataset, trialAll, "trial onset", windowP);
+        segTime = arrayfun(@(x) x.soundOnsetSeq(1), trialAll);
+        trialsECOG = mu_selectWave(ECOGDataset.data, ECOGDataset.fs, segTime, windowP, 1e6);
         badTrialIdx = excludeTrials(trialsECOG, tTh, chTh, "userDefineOpt", "off");
         trialAll(badTrialIdx) = [];
         save(fullfile(SAVEPATHs(mIndex), strcat("Exclude_", AREAs{mIndex}, ".mat")), "badTrialIdx");
@@ -51,14 +52,17 @@ for mIndex = 1:length(RAWDATAPATHs)
         trialAll(badTrialIdx) = [];
     
         % ICA
-        trialsECOG = selectEcog(ECOGDataset, trialAll, "trial onset", windowICA);
-        channels = 1:size(trialsECOG{1}, 1);
+        segTime = arrayfun(@(x) x.soundOnsetSeq(1), trials);
+        trialsECOG = mu_selectWave(ECOGDataset.data, fs, segTime, windowICA, 1e6);
+        [nch, ~] = mu.checkdata(trialsECOG);
+        channels = 1:nch;
         % preview raw wave and determine bad channels
-        plotRawWave(calchMean(trialsECOG), calchStd(trialsECOG), windowICA);
-        scaleAxes("y", "cutoffRange", [-50, 50], "uiOpt", "show");
-        badChs = validateInput("Input bad channel numbers: ", @(x) validateattributes(x, {'numeric'}, {'positive', 'integer'}));
+        chData = struct("chMean", mu.calchMean(trialsECOG), "chErr", mu.calchStd(trialsECOG));
+        mu_plotWaveArray(chData, windowICA, "GridSize", topoSize);
+        mu.scaleAxes("y", "cutoffRange", [-50, 50], "uiOpt", "show");
+        badChs = validateinput("Input bad channel numbers: ", @(x) validateattributes(x, {'numeric'}, {'positive', 'integer'}));
         close all;
-        [comp, ICs] = ICA_Population(trialsECOG, fs, windowICA, channels(~ismember(channels, badChs)));
+        [comp, ICs] = mu_ica(trialsECOG, windowICA, fs, topoSize, setdiff(channels, badChs));
         save(fullfile(SAVEPATHs(mIndex), strcat("ICA res_", AREAs{mIndex}, ".mat")), "comp", "ICs", "badChs");
     end
 
@@ -84,13 +88,14 @@ for mIndex = 1:length(RAWDATAPATHs)
     % PE
     if ~exist(fullfile(SAVEPATHs(mIndex), strcat("PE Data_", AREAs{mIndex}, ".mat")), "file")
         trials = trialAll;
-        trialsECOG = selectEcog(ECOGDataset, trials, "dev onset", windowPE);
+        segTime = arrayfun(@(x) x.soundOnsetSeq(end), trials);
+        trialsECOG = mu_selectWave(ECOGDataset.data, fs, segTime, windowPE, 1e6);
 
         channels = 1:size(trialsECOG{1}, 1);
         trialsECOG = cellfun(@(x) x(channels(~ismember(channels, badChs)), :), trialsECOG, "UniformOutput", false);
-        trialsECOG = reconstructData(trialsECOG, comp, ICs);
-        trialsECOG = cellfun(@(x) insertRows(x, channels(ismember(channels, badChs))), trialsECOG, "UniformOutput", false);
-        trialsECOG = interpolateBadChs(trialsECOG, badChs);
+        trialsECOG = mu_ica_reconstructData(trialsECOG, comp, ICs);
+        trialsECOG = cellfun(@(x) mu.insertrows(x, channels(ismember(channels, badChs))), trialsECOG, "UniformOutput", false);
+        trialsECOG = mu_interpolateBadChannels(trialsECOG, badChs);
 
         [dRatioAll, dRatio] = computeDevRatio(trials);
         save(fullfile(SAVEPATHs(mIndex), strcat("PE Data_", AREAs{mIndex}, ".mat")), "trialsECOG", "dRatio", "dRatioAll", "fs", "ISI", "windowPE");
@@ -98,13 +103,14 @@ for mIndex = 1:length(RAWDATAPATHs)
 
     % Prediction
     if ~exist(fullfile(SAVEPATHs(mIndex), strcat("Prediction Data_", AREAs{mIndex}, ".mat")), "file")
-        trialsECOG = selectEcog(ECOGDataset, trialAll, "trial onset", windowP);
+        segTime = arrayfun(@(x) x.soundOnsetSeq(1), trials);
+        trialsECOG = mu_selectWave(ECOGDataset.data, fs, segTime, windowP, 1e6);
 
         channels = 1:size(trialsECOG{1}, 1);
         trialsECOG = cellfun(@(x) x(channels(~ismember(channels, badChs)), :), trialsECOG, "UniformOutput", false);
-        trialsECOG = reconstructData(trialsECOG, comp, ICs);
+        trialsECOG = mu_ica_reconstructData(trialsECOG, comp, ICs);
         trialsECOG = cellfun(@(x) insertRows(x, channels(ismember(channels, badChs))), trialsECOG, "UniformOutput", false);
-        trialsECOG = interpolateBadChs(trialsECOG, badChs);
+        trialsECOG = mu_interpolateBadChannels(trialsECOG, badChs);
 
         save(fullfile(SAVEPATHs(mIndex), strcat("Prediction Data_", AREAs{mIndex}, ".mat")), "trialsECOG", "trialAll", "fs", "ISI", "windowP");
     end

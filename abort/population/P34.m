@@ -2,14 +2,14 @@ ccc;
 
 AREAs = {'AC', 'PFC'};
 temp = dir("..\MAT Data\cwt result\Prediction\**\cwtres_*.mat");
-ROOTPATHs = unique(cellfun(@(x) getRootDirPath(x, 1), unique({temp.folder}'), "UniformOutput", false));
+ROOTPATHs = unique(cellfun(@(x) mu.getrootpath(x, 1), unique({temp.folder}'), "UniformOutput", false));
 
 %% Params
 ncmb = 16;
 
 %% granger causality computation
 for rIndex = 1:length(ROOTPATHs)
-    disp(['Current: ', strrep(getLastDirPath(ROOTPATHs{rIndex}, 5), '\single\', '\')]);
+    disp(['Current: ', strrep(mu.getlastpath(ROOTPATHs{rIndex}, 5), '\single\', '\')]);
     DAYPATHs = dir(ROOTPATHs{rIndex});
     DAYPATHs = arrayfun(@(x) fullfile(x.folder, x.name), DAYPATHs(3:end), "UniformOutput", false);
 
@@ -35,7 +35,7 @@ for rIndex = 1:length(ROOTPATHs)
     % check
     cmbIdx = arrayfun(@(x) [ncmb * (x - 1) + 1, ncmb * x], 1:ceil(nCh2 / ncmb), "UniformOutput", false);
     cmbIdx{end}(cmbIdx{end} > nCh2) = [];
-    MATNAMEs = mCell2mat(arrayfun(@(x) cellfun(@(y) ['grangerres_', AREAs{1}, '-CH', ord1(x, :), '_', AREAs{2}, '-CH', ord2(y(1), :), '-CH', ord2(y(2), :), '.mat'], ...
+    MATNAMEs = mu.cell2mat(arrayfun(@(x) cellfun(@(y) ['grangerres_', AREAs{1}, '-CH', ord1(x, :), '_', AREAs{2}, '-CH', ord2(y(1), :), '-CH', ord2(y(2), :), '.mat'], ...
                                                cmbIdx, "UniformOutput", false), ...
                                   (1:nCh1)', "UniformOutput", false));
     GRANGERROOTPATH = strrep(ROOTPATHs{rIndex}, '\cwt result\', '\granger result raw\');
@@ -76,7 +76,7 @@ for rIndex = 1:length(ROOTPATHs)
                                          '-CH', ord2(cmbIdx{cIndex2}(end), :)]);
 
             temp = cat(2, cwtres1, cwtres2);
-            res = mGrangerWaveletFourier(temp, f, coi, fs);
+            res = mu_granger_wavelet(temp, f, coi, fs);
 
             res.time = t;
 

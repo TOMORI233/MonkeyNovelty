@@ -24,18 +24,24 @@ set(0, "DefaultAxesTitleFontWeight", "bold");
 set(0, "DefaultAxesXLimitMethod", "tight");
 
 %% Channels to average
-% CC_chs2AvgAC  = [3:38, 41:43];
-CC_chs2AvgAC  = [1:64];
 CC_chs2AvgPFC = [1:64];
-% XX_chs2AvgAC  = [15:18, 21:61];
-XX_chs2AvgAC  = [1:64];
 XX_chs2AvgPFC = [1:64];
 
-load("badChs.mat");
-CC_chs2AvgAC (ismember(CC_chs2AvgAC,  badChsCC_AC))  = [];
-CC_chs2AvgPFC(ismember(CC_chs2AvgPFC, badChsCC_PFC)) = [];
-XX_chs2AvgAC (ismember(XX_chs2AvgAC,  badChsXX_AC))  = [];
-XX_chs2AvgPFC(ismember(XX_chs2AvgPFC, badChsXX_PFC)) = [];
+% load("D:\Lab members\XHX\ECOG\MAT Data\figure data\onset AC - CC.mat", "pOnsetAC");
+% CC_chs2AvgAC = find(pOnsetAC < 0.05);
+CC_chs2AvgAC = [3:8, 10:35, 41:43]; % chs between ls and sts
+% CC_chs2AvgAC  = [1:64];
+
+% load("D:\Lab members\XHX\ECOG\MAT Data\figure data\onset AC - XX.mat", "pOnsetAC");
+% XX_chs2AvgAC = find(pOnsetAC < 0.05);
+XX_chs2AvgAC = [15:20, 22:52, 57]; % chs between ls and sts
+% XX_chs2AvgAC  = [1:64];
+
+% load("badChs.mat");
+% CC_chs2AvgAC  = setdiff(CC_chs2AvgAC , badChsCC_AC );
+% CC_chs2AvgPFC = setdiff(CC_chs2AvgPFC, badChsCC_PFC);
+% XX_chs2AvgAC  = setdiff(XX_chs2AvgAC , badChsXX_AC );
+% XX_chs2AvgPFC = setdiff(XX_chs2AvgPFC, badChsXX_PFC);
 
 %% Topo
 topoSizeAC  = [8, 8]; % [nX,nY]

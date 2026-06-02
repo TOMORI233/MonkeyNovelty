@@ -40,7 +40,7 @@ d_th = 1 - sqrt(temp / (1 + temp));
 Z = linkage(D, "complete"); % "complete" | "average" | "single"
 T = cluster(Z, "cutoff", d_th, "Criterion", "distance");
 Fig = figure;
-mSubplot(1, 1, 1, [0.6, 1.2]);
+mu.subplot(1, 1, 1, [0.6, 1.2]);
 dendrogram(Z, 0, "ColorThreshold", d_th, "Labels", num2str(roundn(f, -2)), "Orientation", "left");
 set(gca, "FontSize", 8, "FontWeight", "normal");
 set(gca, "Visible", "off");

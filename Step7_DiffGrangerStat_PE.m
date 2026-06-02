@@ -15,7 +15,7 @@ windowStat = {[0, 500]};
 run("private\plotConfig.m");
 
 %% Collect data
-[~, temp] = cellfun(@(x) getLastDirPath(x, 2), SINGLEPATHs, "UniformOutput", false);
+[~, temp] = cellfun(@(x) mu.getlastpath(x, 2), SINGLEPATHs, "UniformOutput", false);
 MONKEYs = unique(cellfun(@(x) x{1}, temp, "UniformOutput", false));
 
 % Roop for each monkey
@@ -26,7 +26,7 @@ for mIndex = 1:length(MONKEYs)
 
     % Roop for each ratio
     for dIndex = 1:length(GRANGERPATHsDEV)
-        disp(['Current: ', getLastDirPath(GRANGERPATHsDEV{dIndex}, 5)]);
+        disp(['Current: ', mu.getlastpath(GRANGERPATHsDEV{dIndex}, 5)]);
         STATPATH = replace(GRANGERPATHsDEV{dIndex}, '\granger result minus base\', '\granger statistics\');
         mkdir(STATPATH);
 
@@ -39,12 +39,12 @@ for mIndex = 1:length(MONKEYs)
 
         dataDEV = load(fullfile(GRANGERPATHsDEV{dIndex}, "grangerres.mat"));
         dataSTD = load(fullfile(GRANGERPATHsSTD{dIndex}, "grangerres.mat"));
-        parseStruct(dataDEV);
+        mu.parsestruct(dataDEV);
 
         grangerspctrmDEV = dataDEV.grangerspctrm;
         grangerspctrmSTD = dataSTD.grangerspctrm;
         grangerspctrm = grangerspctrmDEV - grangerspctrmSTD;
-        section_granger_categorization;
+        run("private\section_granger_categorization.m");
 
         varNames = fieldnames(dataDEV);
 
@@ -116,8 +116,8 @@ for mIndex = 1:length(MONKEYs)
                 cfg = [];
                 cfg.tail = 1; % right
                 cfg.clustertail = 1;
-                cfg.neighbours = mPrepareNeighbours(1:nCh, eval(['topoSize', topos{dirIndex}]), "orthogonal");
-                stat = CBPT(cfg, data1, data2);
+                cfg.neighbours = mu_prepareNeighboursArray(1:nCh, eval(['topoSize', topos{dirIndex}]), "orthogonal");
+                stat = mu_cbpt(cfg, data1, data2);
                 p{dirIndex}(cIndex, :, :) = stat.prob;
             end
 

@@ -20,8 +20,8 @@ for mIndex = 1:length(RAWDATAPATHs)
     FigRawWave = plotRawWave(chMean, [], windowP);
     scaleAxes(FigRawWave, "x", [0, nSTD(end) * ISI]);
     scaleAxes(FigRawWave, "y", "on", "symOpt", "max");
-    addLines2Axes(FigRawWave, struct("X", num2cell((0:nSTD(end))' * ISI)));
-    mPrint(FigRawWave, fullfile(FIGUREPATHs(mIndex), ['Raw wave Prediction-', AREAs{mIndex}, '.jpg']), "-djpeg", "-r300");
+    mu.addLines(FigRawWave, struct("X", num2cell((0:nSTD(end))' * ISI)));
+    mu.print(FigRawWave, fullfile(FIGUREPATHs(mIndex), ['Raw wave Prediction-', AREAs{mIndex}, '.jpg']), "-djpeg", "-r300");
 
     % plot TFR for prediction
     temp = dir(fullfile(CWTPATHs(mIndex), strcat("cwtres_", AREAs{mIndex}, "-CH*.mat")));
@@ -42,6 +42,6 @@ for mIndex = 1:length(RAWDATAPATHs)
         res(:, :, timeIdx) = squeeze(mean(abs(cwtres(trialIdx, :, :, timeIdx)), 1));
     end
     FigTFR = plotTFA(res, f, coi, [t(1), t(end)]);
-    addLines2Axes(FigTFR, struct("X", num2cell((0:nSTD(end))' * ISI), "color", "w", "style", "--", "width", 0.6));
-    mPrint(FigTFR, fullfile(FIGUREPATHs(mIndex), ['TFR Prediction-', AREAs{mIndex}, '.jpg']), "-djpeg", "-r300");
+    mu.addLines(FigTFR, struct("X", num2cell((0:nSTD(end))' * ISI), "color", "w", "style", "--", "width", 0.6));
+    mu.print(FigTFR, fullfile(FIGUREPATHs(mIndex), ['TFR Prediction-', AREAs{mIndex}, '.jpg']), "-djpeg", "-r300");
 end

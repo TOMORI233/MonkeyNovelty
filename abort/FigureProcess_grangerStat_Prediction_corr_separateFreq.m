@@ -89,9 +89,9 @@ for mIndex = 1:length(monkeyIDs)
 
         figure;
         clearvars mAxes
-        plotSize = autoPlotSize(length(fIdx));
+        plotSize = mu.autoplotsize(length(fIdx));
         for fIndex = 1:length(fIdx)
-            mAxes(fIndex) = mSubplot(plotSize(1), plotSize(2), fIndex, "shape", "square-min", "margin_top", 0.2);
+            mAxes(fIndex) = mu.subplot(plotSize(1), plotSize(2), fIndex, "shape", "square-min", "margin_top", 0.2);
             temp = squeeze(mean(rho{dIndex}(:, fIndex, :, mIndex), 3));
             plotTopo(temp, [8, 8], "contourVal", mask{dIndex}(:, fIndex, mIndex));
             title(num2str(f(fIndex)));
@@ -105,7 +105,7 @@ for mIndex = 1:length(monkeyIDs)
         cb.Label.Rotation = -90;
         scaleAxes("c", "off", "symOpt", "max")
         plotLayout(mAxes, posIndex(dIndex));
-        addTitle2Fig(['Prediction | ', MONKEYs{mIndex}, ' | ', dirs{dIndex}], "FontSize", 14, "FontWeight", "bold");
+        mu.addTitle(['Prediction | ', MONKEYs{mIndex}, ' | ', dirs{dIndex}], "FontSize", 14, "FontWeight", "bold");
     end
     
 end

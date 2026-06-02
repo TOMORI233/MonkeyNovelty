@@ -28,7 +28,7 @@ MATPATHs = arrayfun(@(x) fullfile(x.folder, x.name), MATPATHs, "UniformOutput", 
 SAVEPATHs = strrep(MATPATHs, '\pre\', '\pre (re-referenced)\');
 
 %% Find orthogonal neighbours
-neighbours = mPrepareNeighbours(1:64, [8, 8], "orthogonal");
+neighbours = mu_prepareNeighboursArray(1:64, [8, 8], "orthogonal");
 
 %% Preprocess
 for mIndex = 1:length(MATPATHs)
@@ -50,7 +50,7 @@ for mIndex = 1:length(MATPATHs)
         trialsECOG = cellfun(@(x) x - mean(x, 1), trialsECOG, "UniformOutput", false);
 
         % Orthogonal source derivation
-        trialsECOG = cellfun(@(x) cell2mat(rowFcn(@(y, z) y - mean(x(z.neighbch, :), 1), x, neighbours, "UniformOutput", false)), trialsECOG, "UniformOutput", false);
+        trialsECOG = cellfun(@(x) cell2mat(mu.rowfun(@(y, z) y - mean(x(z.neighbch, :), 1), x, neighbours, "UniformOutput", false)), trialsECOG, "UniformOutput", false);
 
         % Normalization - normalized by the temporal standard deviation of the amplitude
         trialsECOG = cellfun(@(x) x ./ std(x, [], 2), trialsECOG, "UniformOutput", false);
@@ -62,7 +62,7 @@ for mIndex = 1:length(MATPATHs)
         trialsECOG = cellfun(@(x) x - mean(x, 1), trialsECOG, "UniformOutput", false);
 
         % Orthogonal source derivation
-        trialsECOG = cellfun(@(x) cell2mat(rowFcn(@(y, z) y - mean(x(z.neighbch, :), 1), x, neighbours, "UniformOutput", false)), trialsECOG, "UniformOutput", false);
+        trialsECOG = cellfun(@(x) cell2mat(mu.rowfun(@(y, z) y - mean(x(z.neighbch, :), 1), x, neighbours, "UniformOutput", false)), trialsECOG, "UniformOutput", false);
 
         % Normalization - normalized by the temporal standard deviation of the amplitude
         trialsECOG = cellfun(@(x) x ./ std(x, [], 2), trialsECOG, "UniformOutput", false);

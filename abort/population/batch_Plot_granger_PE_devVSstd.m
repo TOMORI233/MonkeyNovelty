@@ -7,7 +7,7 @@ GRANGERPATHsDEV(contains(GRANGERPATHsDEV, '\PE\1\')) = [];
 
 GRANGERPATHsSTD = cellfun(@(x) replace(x, regexpPattern('\\PE\\[^\\]+\\'), '\PE\1\'), GRANGERPATHsDEV, "UniformOutput", false);
 
-[~, temp] = cellfun(@(x) getLastDirPath(x, 3), GRANGERPATHsDEV, "UniformOutput", false);
+[~, temp] = cellfun(@(x) mu.getlastpath(x, 3), GRANGERPATHsDEV, "UniformOutput", false);
 MONKEYs = unique(cellfun(@(x) x{1}, temp, "UniformOutput", false));
 Protocols = unique(cellfun(@(x) x{2}, temp, "UniformOutput", false));
 
@@ -35,7 +35,7 @@ for sIndex = 1:length(GRANGERPATHsDEV)
     for vIndex = 1:length(varNames)
         assignin("caller", varNames{vIndex}, dataDEV.(varNames{vIndex}) - dataSTD.(varNames{vIndex}));
     end
-    parseStruct(dataDEV, varNames0{idx});
+    mu.parsestruct(dataDEV, varNames0{idx});
     clearvars dataDEV dataSTD
 
     % Plot

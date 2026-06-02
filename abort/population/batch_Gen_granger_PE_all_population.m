@@ -2,7 +2,7 @@ ccc;
 
 AREAs = {'AC', 'PFC'};
 temp = dir("..\MAT Data\cwt result\PE\**\cwtres_*.mat");
-ROOTPATHs = unique(cellfun(@(x) getRootDirPath(x, 1), unique({temp.folder}'), "UniformOutput", false));
+ROOTPATHs = unique(cellfun(@(x) mu.getrootpath(x, 1), unique({temp.folder}'), "UniformOutput", false));
 RAWDATAPATHs = cellfun(@(x) strrep(x, '\cwt result\PE\', '\pre\'), ROOTPATHs, "UniformOutput", false);
 
 %% Params
@@ -10,7 +10,7 @@ ncmb = 64;
 
 %% granger causality computation
 for rIndex = 1:length(ROOTPATHs)
-    disp(['Current: ', getLastDirPath(ROOTPATHs{rIndex}, 2)]);
+    disp(['Current: ', mu.getlastpath(ROOTPATHs{rIndex}, 2)]);
     DAYPATHs = dir(ROOTPATHs{rIndex});
     DAYPATHs = arrayfun(@(x) fullfile(x.folder, x.name), DAYPATHs(3:end), "UniformOutput", false);
 
@@ -37,7 +37,7 @@ for rIndex = 1:length(ROOTPATHs)
     % check
     cmbIdx = arrayfun(@(x) [ncmb * (x - 1) + 1, ncmb * x], 1:ceil(nCh2 / ncmb), "UniformOutput", false);
     cmbIdx{end}(cmbIdx{end} > nCh2) = [];
-    MATNAMEs = mCell2mat(arrayfun(@(x) cellfun(@(y) ['grangerres_', AREAs{1}, '-CH', ord1(x, :), '_', AREAs{2}, '-CH', ord2(y(1), :), '-CH', ord2(y(2), :), '.mat'], ...
+    MATNAMEs = mu.cell2mat(arrayfun(@(x) cellfun(@(y) ['grangerres_', AREAs{1}, '-CH', ord1(x, :), '_', AREAs{2}, '-CH', ord2(y(1), :), '-CH', ord2(y(2), :), '.mat'], ...
                                                cmbIdx, "UniformOutput", false), ...
                                   (1:nCh1)', "UniformOutput", false));
     GRANGERROOTPATHs = arrayfun(@(x) strrep(ROOTPATHs{rIndex}, '\cwt result\PE\single\', ['\granger result raw\PE\', num2str(x), '\population\']), dRatio', "UniformOutput", false);
@@ -86,7 +86,7 @@ for rIndex = 1:length(ROOTPATHs)
                 trialIdx = dRatioAll == dRatio(dIndex);
 
                 temp = cat(2, cwtres1(trialIdx, :, :, :), cwtres2(trialIdx, :, :, :));
-                res = mGrangerWaveletFourier(temp, f, coi, fs);
+                res = mu_granger_wavelet(temp, f, coi, fs);
 
                 res.time = t;
 

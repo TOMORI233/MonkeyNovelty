@@ -13,11 +13,11 @@ function varargout = plotLayout(varargin)
 %     target: if tag is set, only plot layout on appointed type(s): figure|axes|FigsOrAxes
 % Example:
 %     Fig = figure;
-%     Ax1 = mSubplot(2,1,1);
-%     Ax2 = mSubplot(2,1,2);
+%     Ax1 = mu.subplot(2,1,1);
+%     Ax2 = mu.subplot(2,1,2);
 %     Ax2.Tag = "haha";
 %     Fig2 = figure;
-%     Ax3 = mSubplot(Fig2, 2,1,1);
+%     Ax3 = mu.subplot(Fig2, 2,1,1);
 %     Fig2.Tag = "haha";
 %     Ax3.Tag = "haha";
 %     plotLayout([Fig, Fig2, Ax1], 1, 0.5)
@@ -58,7 +58,7 @@ for fIndex = 1:length(FigsOrAxes)
     switch class(FigsOrAxes(fIndex))
         case "matlab.ui.Figure"
             setAxes(FigsOrAxes(fIndex), 'color', 'none');
-            layAx = mSubplot(FigsOrAxes(fIndex), 1, 1, 1, "shape", "fill");
+            layAx = mu.subplot(FigsOrAxes(fIndex), 1, 1, 1, "shape", "fill");
         case "matlab.graphics.axis.Axes"
             layAx = axes(FigsOrAxes(fIndex).Parent, "Position", FigsOrAxes(fIndex).Position);
         otherwise

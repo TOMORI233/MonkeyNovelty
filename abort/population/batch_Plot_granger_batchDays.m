@@ -5,7 +5,7 @@ ccc;
 GRANGERPATHs0 = dir(fullfile('..\MAT Data\granger result minus base\**\single\**\grangerres.mat'));
 GRANGERPATHs0 = arrayfun(@(x) fullfile(x.folder, x.name), GRANGERPATHs0, "UniformOutput", false);
 
-[~, temp] = cellfun(@(x) getLastDirPath(x, 6), GRANGERPATHs0, "UniformOutput", false);
+[~, temp] = cellfun(@(x) mu.getlastpath(x, 6), GRANGERPATHs0, "UniformOutput", false);
 MONKEYs = unique(cellfun(@(x) x{4}, temp, "UniformOutput", false));
 Protocols = unique(cellfun(@(x) x{5}, temp, "UniformOutput", false));
 TYPEs = unique(cellfun(@(x) fullfile(x{1}, x{2}), temp, "UniformOutput", false));
@@ -46,7 +46,7 @@ for mIndex = 1:length(MONKEYs)
                 temp = permute(temp, [4, 1, 2, 3]);
                 assignin("caller", varNames{vIndex}, temp);
             end
-            parseStruct(data(1), varNames0{idx});
+            mu.parsestruct(data(1), varNames0{idx});
             
             % Tuning
             nDay = length(data);

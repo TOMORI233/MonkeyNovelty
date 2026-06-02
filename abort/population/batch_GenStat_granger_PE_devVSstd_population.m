@@ -2,7 +2,7 @@ ccc;
 
 AREAs = {'AC', 'PFC'};
 temp = dir("..\MAT Data\cwt result\PE\**\cwtres_*.mat");
-ROOTPATHs = unique(cellfun(@(x) getRootDirPath(x, 1), unique({temp.folder}'), "UniformOutput", false));
+ROOTPATHs = unique(cellfun(@(x) mu.getrootpath(x, 1), unique({temp.folder}'), "UniformOutput", false));
 RAWDATAPATHs = cellfun(@(x) strrep(x, '\cwt result\PE\', '\pre\'), ROOTPATHs, "UniformOutput", false);
 GRANGERROOTPATHs = cellfun(@(x) strrep(x, '\cwt result\PE\single\', '\granger result diff stat\PE\dev\population\'), ROOTPATHs, "UniformOutput", false);
 cellfun(@mkdir, GRANGERROOTPATHs);
@@ -14,7 +14,7 @@ ncmb = 64;
 
 %% granger causality computation
 for rIndex = 1:length(ROOTPATHs)
-    disp(['Current: ', getLastDirPath(ROOTPATHs{rIndex}, 2)]);
+    disp(['Current: ', mu.getlastpath(ROOTPATHs{rIndex}, 2)]);
     DAYPATHs = dir(ROOTPATHs{rIndex});
     DAYPATHs = arrayfun(@(x) fullfile(x.folder, x.name), DAYPATHs(3:end), "UniformOutput", false);
 
@@ -43,7 +43,7 @@ for rIndex = 1:length(ROOTPATHs)
     % check
     cmbIdx = arrayfun(@(x) [ncmb * (x - 1) + 1, ncmb * x], 1:ceil(nCh2 / ncmb), "UniformOutput", false);
     cmbIdx{end}(cmbIdx{end} > nCh2) = [];
-    MATNAMEs = mCell2mat(arrayfun(@(x) cellfun(@(y) ['grangerres_', AREAs{1}, '-CH', ord1(x, :), '_', AREAs{2}, '-CH', ord2(y(1), :), '-CH', ord2(y(2), :), '.mat'], ...
+    MATNAMEs = mu.cell2mat(arrayfun(@(x) cellfun(@(y) ['grangerres_', AREAs{1}, '-CH', ord1(x, :), '_', AREAs{2}, '-CH', ord2(y(1), :), '-CH', ord2(y(2), :), '.mat'], ...
                                                cmbIdx, "UniformOutput", false), ...
                                   (1:nCh1)', "UniformOutput", false));
 
@@ -80,7 +80,7 @@ for rIndex = 1:length(ROOTPATHs)
             temp = cellfun(@(x) load(x{cIndex1}).cwtres, CWTPATHs1, "UniformOutput", false);
             cwtres1 = cat(1, temp{:});
 
-            res = mGrangerWaveletFourierDiffPT(cat(2, cwtres1(trialIdx1, :, :, :), cwtres2(trialIdx1, :, :, :)), ...
+            res = mu_granger_waveletDiffPT(cat(2, cwtres1(trialIdx1, :, :, :), cwtres2(trialIdx1, :, :, :)), ...
                                                cat(2, cwtres1(trialIdx2, :, :, :), cwtres2(trialIdx2, :, :, :)), ...
                                                f, coi, fs, fRange, nperm);
 

@@ -16,7 +16,7 @@ SAVEPATHs = arrayfun(@(x) fileparts(strrep(x, '\raw\', '\pre (re-referenced ext)
 arrayfun(@mkdir, SAVEPATHs);
 SAVEPATHsGRANGER = arrayfun(@(x) fileparts(strrep(x, '\raw\', '\pre (granger ext)\single\')), RAWDATAPATHs);
 arrayfun(@mkdir, SAVEPATHsGRANGER);
-FIGUREPATH = getAbsPath("..\Figures\behavior\");
+FIGUREPATH = mu.getabspath("..\Figures\behavior\");
 
 %% Params
 windowICA  = [-1000,  1000]; % ms
@@ -30,7 +30,7 @@ tTh = 0.2;
 chTh = 20;
 
 %% Find orthogonal neighbours
-neighbours = mPrepareNeighbours(1:64, [8, 8], "orthogonal");
+neighbours = mu_prepareNeighboursArray(1:64, [8, 8], "orthogonal");
 
 %% Behavior
 for mIndex = 1:length(RAWDATAPATHs)
@@ -57,24 +57,24 @@ for mIndex = 1:length(RAWDATAPATHs)
         ratio(1) = 1 - ratio(1);
 
         figure;
-        mSubplot(2, 2, 1);
+        mu.subplot(2, 2, 1);
         plot(1:length(dRatio), ratio, "r.-", "LineWidth", 2, "MarkerSize", 15);
         xticks(1:length(dRatio));
         xticklabels(num2str(dRatio'));
         xlabel("Frequency DEV/STD");
         ylabel("Ratio of deviant frequency detection");
         for dIndex = 2:length(dRatio)
-            mSubplot(length(dRatio) - 1, 2, 2 * (dIndex - 1), "margin_bottom", 0.3);
+            mu.subplot(length(dRatio) - 1, 2, 2 * (dIndex - 1), "margin_bottom", 0.3);
             rasterData.X = num2cell(RT{dIndex - 1});
-            mRaster(rasterData, 50);
+            mu.rasterplot(rasterData, 50);
             xlim([0, 600]);
             xlabel("RT (ms)");
             yticklabels('');
-            addLines2Axes(gca, struct("X", mean(RT{dIndex - 1}), ...
-                          "color", "r", "style", "-", "width", 2));
+            mu.addLines(gca, struct("X", mean(RT{dIndex - 1}), ...
+                        "color", "r", "linestyle", "-", "linewidth", 2));
             title([num2str(dRatio(dIndex - 1)), ' | mean RT ', num2str(mean(RT{dIndex - 1})), ' ms']);
         end
-        mPrint(gcf, fullfile(FIGUREPATH, [getLastDirPath(RAWDATAPATHs(mIndex), 1), '.jpg']), "-djpeg", "-r300");
+        print(gcf, fullfile(FIGUREPATH, [mu.getlastpath(RAWDATAPATHs(mIndex), 1), '.jpg']), "-djpeg", "-r300");
         save(fullfile(SAVEPATHs(mIndex), "Behavior.mat"), "trialAll", "dRatio", "dRatioAll", "RT", "ratio");
     end
 
@@ -87,7 +87,8 @@ for mIndex = 1:length(RAWDATAPATHs)
     if ~exist(fullfile(SAVEPATHs(mIndex), strcat("Exclude_", AREAs{mIndex}, ".mat")), "file")
         load(RAWDATAPATHs(mIndex), "ECOGDataset", "trialAll");
         trialAll([trialAll.interrupt]) = [];
-        trialsECOG = selectEcog(ECOGDataset, trialAll, "trial onset", windowP);
+        segTime = arrayfun(@(x) x.soundOnsetSeq(1), trialAll);
+        trialsECOG = mu_selectWave(ECOGDataset.data, ECOGDataset.fs, segTime, windowP, 1e6);
         badTrialIdx = excludeTrials(trialsECOG, tTh, chTh, "userDefineOpt", "off");
         trialAll(badTrialIdx) = [];
         save(fullfile(SAVEPATHs(mIndex), strcat("Exclude_", AREAs{mIndex}, ".mat")), "badTrialIdx");
@@ -112,14 +113,17 @@ for mIndex = 1:length(RAWDATAPATHs)
         trialAll(badTrialIdx) = [];
     
         % ICA
-        trialsECOG = selectEcog(ECOGDataset, trialAll, "trial onset", windowICA);
-        channels = 1:size(trialsECOG{1}, 1);
+        segTime = arrayfun(@(x) x.soundOnsetSeq(1), trialAll);
+        trialsECOG = mu_selectWave(ECOGDataset.data, fs, segTime, windowICA, 1e6);
+        [nch, ~] = mu.checkdata(trialsECOG);
+        channels = 1:nch;
         % preview raw wave and determine bad channels
-        plotRawWave(calchMean(trialsECOG), calchStd(trialsECOG), windowICA);
-        scaleAxes("y", "cutoffRange", [-50, 50], "uiOpt", "show");
-        badChs = validateInput("Input bad channel numbers: ", @(x) validateattributes(x, {'numeric'}, {'positive', 'integer'}));
+        chData = struct("chMean", mu.calchMean(trialsECOG), "chErr", mu.calchStd(trialsECOG));
+        mu_plotWaveArray(chData, windowICA, "GridSize", topoSize);
+        mu.scaleAxes("y", "cutoffRange", [-50, 50], "uiOpt", "show");
+        badChs = validateinput("Input bad channel numbers: ", @(x) validateattributes(x, {'numeric'}, {'positive', 'integer'}));
         close all;
-        [comp, ICs] = ICA_Population(trialsECOG, fs, windowICA, channels(~ismember(channels, badChs)));
+        [comp, ICs] = mu_ica(trialsECOG, windowICA, fs, topoSize, setdiff(channels, badChs));
         save(fullfile(SAVEPATHs(mIndex), strcat("ICA res_", AREAs{mIndex}, ".mat")), "comp", "ICs", "badChs");
     end
 
@@ -145,19 +149,20 @@ for mIndex = 1:length(RAWDATAPATHs)
 
     % Prediction
     if ~exist(fullfile(SAVEPATHs(mIndex), strcat("Prediction Data_", AREAs{mIndex}, ".mat")), "file")
-        trialsECOG = selectEcog(ECOGDataset, trialAll, "trial onset", windowP);
+        segTime = arrayfun(@(x) x.soundOnsetSeq(1), trials);
+        trialsECOG = mu_selectWave(ECOGDataset.data, fs, segTime, windowP, 1e6);
 
         channels = 1:size(trialsECOG{1}, 1);
         trialsECOG = cellfun(@(x) x(channels(~ismember(channels, badChs)), :), trialsECOG, "UniformOutput", false);
-        trialsECOG = reconstructData(trialsECOG, comp, ICs);
+        trialsECOG = mu_ica_reconstructData(trialsECOG, comp, ICs);
         trialsECOG = cellfun(@(x) insertRows(x, channels(ismember(channels, badChs))), trialsECOG, "UniformOutput", false);
-        trialsECOG = interpolateBadChs(trialsECOG, badChs);
+        trialsECOG = mu_interpolateBadChannels(trialsECOG, badChs);
 
         % Common average referencing - CAR
         trialsECOG = cellfun(@(x) x - mean(x, 1), trialsECOG, "UniformOutput", false);
 
         % Orthogonal source derivation
-        trialsECOG = cellfun(@(x) cell2mat(rowFcn(@(y, z) y - mean(x(z.neighbch, :), 1), x, neighbours, "UniformOutput", false)), trialsECOG, "UniformOutput", false);
+        trialsECOG = cellfun(@(x) cell2mat(mu.rowfun(@(y, z) y - mean(x(z.neighbch, :), 1), x, neighbours, "UniformOutput", false)), trialsECOG, "UniformOutput", false);
 
         % Normalization - normalized by the temporal standard deviation of the amplitude
         trialsECOG = cellfun(@(x) x ./ std(x, [], 2), trialsECOG, "UniformOutput", false);

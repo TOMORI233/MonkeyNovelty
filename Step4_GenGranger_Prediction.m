@@ -9,7 +9,7 @@ ncmb = 16;
 
 %% granger causality computation
 for rIndex = 1:length(ROOTPATHs)
-    disp(['Current: ', strrep(getLastDirPath(ROOTPATHs{rIndex}, 6), '\single\', '\')]);
+    disp(['Current: ', strrep(mu.getlastpath(ROOTPATHs{rIndex}, 6), '\single\', '\')]);
 
     CWTPATHs1 = dir(fullfile(ROOTPATHs{rIndex}, ['cwtres_', AREAs{1}, '*.mat']));
     CWTPATHs1 = arrayfun(@(x) fullfile(x.folder, x.name), CWTPATHs1, "UniformOutput", false);
@@ -28,9 +28,9 @@ for rIndex = 1:length(ROOTPATHs)
     % check
     cmbIdx = arrayfun(@(x) [ncmb * (x - 1) + 1, ncmb * x], 1:ceil(nCh2 / ncmb), "UniformOutput", false);
     cmbIdx{end}(cmbIdx{end} > nCh2) = [];
-    MATNAMEs = mCell2mat(arrayfun(@(x) cellfun(@(y) ['grangerres_', AREAs{1}, '-CH', ord1(x, :), '_', AREAs{2}, '-CH', ord2(y(1), :), '-CH', ord2(y(2), :), '.mat'], ...
-                                               cmbIdx, "UniformOutput", false), ...
-                                  (1:nCh1)', "UniformOutput", false));
+    MATNAMEs = mu.cell2mat(arrayfun(@(x) cellfun(@(y) ['grangerres_', AREAs{1}, '-CH', ord1(x, :), '_', AREAs{2}, '-CH', ord2(y(1), :), '-CH', ord2(y(2), :), '.mat'], ...
+                                                 cmbIdx, "UniformOutput", false), ...
+                                    (1:nCh1)', "UniformOutput", false));
     GRANGERROOTPATH = strrep(ROOTPATHs{rIndex}, '\cwt result\', '\granger result raw\');
     mkdir(GRANGERROOTPATH);
 
@@ -64,7 +64,7 @@ for rIndex = 1:length(ROOTPATHs)
                                          '-CH', ord2(cmbIdx{cIndex2}(end), :)]);
 
             temp = cat(2, cwtres1, cwtres2);
-            res = mGrangerWaveletFourier(temp, f, coi, fs);
+            res = mu_granger_wavelet(temp, f, coi, fs);
 
             res.time = t;
 

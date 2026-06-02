@@ -10,7 +10,7 @@ ncmb = 64;
 
 %% granger causality computation
 for sIndex = 1:length(SINGLEPATHs)
-    disp(['Current: ', getLastDirPath(SINGLEPATHs{sIndex}, 3)]);
+    disp(['Current: ', mu.getlastpath(SINGLEPATHs{sIndex}, 3)]);
 
     CWTPATHs1 = dir(fullfile(SINGLEPATHs{sIndex}, ['cwtres_', AREAs{1}, '*.mat']));
     CWTPATHs2 = dir(fullfile(SINGLEPATHs{sIndex}, ['cwtres_', AREAs{2}, '*.mat']));
@@ -24,14 +24,13 @@ for sIndex = 1:length(SINGLEPATHs)
     % load
     load(CWTPATHs1{1}, "f", "coi", "t");
     load(fullfile(RAWDATAPATHs{sIndex}, ['PE Data_', AREAs{1}, '.mat']), "dRatio", "dRatioAll", "fs");
-    trialIdx = dRatioAll ~= dRatio(1); % dev
 
     % check
     cmbIdx = arrayfun(@(x) [ncmb * (x - 1) + 1, ncmb * x], 1:ceil(length(CWTPATHs2) / ncmb), "UniformOutput", false);
     cmbIdx{end}(cmbIdx{end} > length(CWTPATHs2)) = [];
-    MATNAMEs = mCell2mat(arrayfun(@(x) cellfun(@(y) ['grangerres_', AREAs{1}, '-CH', ord1(x, :), '_', AREAs{2}, '-CH', ord2(y(1), :), '-CH', ord2(y(2), :), '.mat'], ...
-                                               cmbIdx, "UniformOutput", false), ...
-                                  (1:length(CWTPATHs1))', "UniformOutput", false));
+    MATNAMEs = mu.cell2mat(arrayfun(@(x) cellfun(@(y) ['grangerres_', AREAs{1}, '-CH', ord1(x, :), '_', AREAs{2}, '-CH', ord2(y(1), :), '-CH', ord2(y(2), :), '.mat'], ...
+                                                 cmbIdx, "UniformOutput", false), ...
+                                    (1:length(CWTPATHs1))', "UniformOutput", false));
     GRANGERROOTPATHs = arrayfun(@(x) strrep(SINGLEPATHs{sIndex}, '\cwt result\PE\single\', ['\granger result raw\PE\', num2str(x), '\single\']), dRatio', "UniformOutput", false);
     cellfun(@mkdir, GRANGERROOTPATHs);
 
@@ -77,7 +76,7 @@ for sIndex = 1:length(SINGLEPATHs)
 
                 tic;
                 temp = cat(2, cwtres1(trialIdx, :, :, :), cwtres2(trialIdx, :, :, :));
-                res = mGrangerWaveletFourier(temp, f, coi, fs);
+                res = mu_granger_wavelet(temp, f, coi, fs);
 
                 res.time = t;
 

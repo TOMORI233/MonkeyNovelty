@@ -23,7 +23,7 @@ for index = 1:length(STATPATHs)
 end
 
 for index = 1:length(data)
-    mu.parsestruct(data(index));
+    mu.mu.parsestruct(data(index));
     chs2AvgAC = eval([MONKEYs{index}, '_chs2AvgAC']);
     chs2AvgPFC = eval([MONKEYs{index}, '_chs2AvgPFC']);
     

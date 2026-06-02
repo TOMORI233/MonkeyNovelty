@@ -8,7 +8,7 @@ GRANGERPATHsDEV0 = arrayfun(@(x) fullfile(x.folder, x.name), GRANGERPATHsDEV0, "
 GRANGERPATHsSTD0 = dir(fullfile('..\MAT Data\granger result minus base\PE\1\single\**\grangerres.mat'));
 GRANGERPATHsSTD0 = arrayfun(@(x) fullfile(x.folder, x.name), GRANGERPATHsSTD0, "UniformOutput", false);
 
-[~, temp] = cellfun(@(x) getLastDirPath(x, 3), GRANGERPATHsDEV0, "UniformOutput", false);
+[~, temp] = cellfun(@(x) mu.getlastpath(x, 3), GRANGERPATHsDEV0, "UniformOutput", false);
 MONKEYs = unique(cellfun(@(x) x{1}, temp, "UniformOutput", false));
 Protocols = unique(cellfun(@(x) x{2}, temp, "UniformOutput", false));
 
@@ -49,7 +49,7 @@ for mIndex = 1:length(MONKEYs)
 
                 assignin("caller", varNames{vIndex}, temp1 - temp2);
             end
-            parseStruct(dataDEV(1), varNames0{idx});
+            mu.parsestruct(dataDEV(1), varNames0{idx});
             clearvars dataDEV dataSTD
 
             % Tuning
@@ -60,7 +60,7 @@ for mIndex = 1:length(MONKEYs)
             section_granger_tuning_population;
 
             % Save
-            varNames0 = [varNames0; {'nDay'}; {'fIdx'}; {'tIdx'}; fieldnames(getVarsFromWorkspace("^GC_tuning_.*$"))];
+            varNames0 = [varNames0; {'nDay'}; {'fIdx'}; {'tIdx'}; fieldnames(mu.getVarsFromWorkspace("^GC_tuning_.*$"))];
             save(fullfile(MATPATH, 'grangerres.mat'), varNames0{:}, '-v7.3');
         end
 

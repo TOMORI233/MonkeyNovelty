@@ -23,9 +23,9 @@ run("private\plotConfig.m");
 for sIndex = 1:length(SINGLEPATHs)
     disp(['Current: ', SINGLEPATHs{sIndex}]);
     
-    if exist(fullfile(SAVEPATHs{sIndex}, "grangerres.mat"), "file")
-        continue;
-    end
+    % if exist(fullfile(SAVEPATHs{sIndex}, "grangerres.mat"), "file")
+    %     continue;
+    % end
 
     GRANGERPATHs = GRANGERPATHs0(contains(GRANGERPATHs0, SINGLEPATHs{sIndex}));
     
@@ -58,20 +58,20 @@ for sIndex = 1:length(SINGLEPATHs)
         chs2AvgAC  = CC_chs2AvgAC;
         chs2AvgPFC = CC_chs2AvgPFC;
     elseif contains(SINGLEPATHs{sIndex}, '\XX\', 'IgnoreCase', true)
+        monkeyID = 2;
         chs2AvgAC  = XX_chs2AvgAC;
         chs2AvgPFC = XX_chs2AvgPFC;
-        monkeyID = 2;
     end
 
-    [~, temp] = getLastDirPath(GRANGERPATHs{1}, 5);
+    [~, temp] = mu.getlastpath(GRANGERPATHs{1}, 5);
     nSTD = str2double(temp{matches(temp, digitsPattern)});
     edges = cell2mat(arrayfun(@(x) x:step:x + ISI - binSize / 2, ISI * ((1:nSTD) - 1), "UniformOutput", false))';
     tRanges = mat2cell([edges - binSize / 2, edges + binSize / 2], ones(length(edges), 1));
 
     % categorization
-    section_granger_categorization;
+    run("private\section_granger_categorization.m");
 
     % save
-    varNames = fieldnames(getVarsFromWorkspace("^grangerspctrm_(?!target|source).*$", "^chs2Avg\W*", "nCh\W*"));
+    varNames = fieldnames(mu.getVarsFromWorkspace("^grangerspctrm_(?!target|source).*$", "^chs2Avg\W*", "nCh\W*"));
     save(fullfile(SAVEPATHs{sIndex}, "grangerres.mat"), "monkeyID", "f", "t", "coi", "edges", "tRanges", "ISI", varNames{:}, "-v7.3");
 end
