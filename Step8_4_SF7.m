@@ -1,5 +1,4 @@
-%%% Step8_6_SF7
-% Supplementary Figure 7A-D
+%%% Supplementary Figure 7A-D
 
 ccc;
 

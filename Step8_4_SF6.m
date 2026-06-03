@@ -1,5 +1,4 @@
-%% Step8_6_SF6
-% Supplementary Figure 6A-B
+%%% Supplementary Figure 6A-B
 % Sorted channel-by-time F-value maps for deviance-related responses.
 % Structure:
 %   1) Load and compute all panel data

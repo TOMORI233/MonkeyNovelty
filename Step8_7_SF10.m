@@ -1,5 +1,4 @@
-%% Step8_7_SF10
-% Supplementary Figure 10
+%%% Supplementary Figure 10
 % Passive prediction GC analysis.
 %
 % Structure:

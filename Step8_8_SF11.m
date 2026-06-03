@@ -1,5 +1,4 @@
-%% Step8_7_SF11
-% Supplementary Figure 11
+%%% Supplementary Figure 11
 % Passive prediction-error GC cross-ratio temporal correlation matrices.
 %
 % Structure:

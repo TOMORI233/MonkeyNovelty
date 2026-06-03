@@ -1,6 +1,5 @@
-%%% Step8_6_F4
+%%% Figure 4
 % Figure 4A-D
-% Split from Step8_6_F4A_D1_SF7A_C.m and Step8_6_F4C_D2_SF7D.m
 % Workflow: compute all data -> plot Figure 4 panels -> save panel-level Zenodo data
 
 ccc;

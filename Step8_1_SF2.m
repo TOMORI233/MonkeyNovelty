@@ -1,11 +1,4 @@
-%%% Step8_2_SF2
-% Merge and optimize Step8_2_SF2A.m and Step8_2_SF2B.m
-% Goal:
-%   1) Compute all data for Supplementary Figure 2A-B first.
-%   2) Plot each panel after computation.
-%   3) Save panel-level minimal Zenodo data at the end.
-%   4) No local functions.
-
+%%% Supplementary Figure 2
 ccc;
 
 %% Settings
