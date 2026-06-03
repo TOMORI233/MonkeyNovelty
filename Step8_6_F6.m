@@ -1,5 +1,4 @@
-%% Step8_8_F6
-% Figure 6
+%%% Figure 6
 % Active vs passive repetition-related and deviance-related responses.
 %
 % Structure:

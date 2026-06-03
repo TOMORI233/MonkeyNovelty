@@ -1,4 +1,4 @@
-%%% Step8_4_F3_SF4
+%%% Figure 3 and Supplementary Figure 4
 % Structure:
 %   1) Compute all data for Figure 3A-B and Figure 3C/SFigure 4
 %   2) Plot all panels

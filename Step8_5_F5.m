@@ -1,5 +1,4 @@
-%% Step8_7_F5
-% Figure 5A-C
+%% Figure 5A-C
 % Prediction-error GC during active task engagement.
 % Structure:
 %   1) Compute all data required for Figure 5A-C

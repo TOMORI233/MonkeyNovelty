@@ -1,4 +1,4 @@
-% Supplementary Figure 8
+%%% Supplementary Figure 8
 % Multi-band deviant-minus-standard GC topographic maps in active condition.
 % Structure:
 %   1) Compute differential GC maps and significance masks for both monkeys

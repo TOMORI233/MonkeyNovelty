@@ -1,4 +1,4 @@
-%%% Step8_5_SF5
+%%% Supplementary Figure 5
 % Structure:
 %   1) Compute all data for Supplementary Figure 5A-C
 %   2) Plot all panels
