@@ -16,7 +16,7 @@ devRatioUse = [1.04, 1.06, 1.08];
 
 run("private\plotConfig.m");
 
-toi = [150, 250];          % ms
+toi = [0, 100];          % ms
 % foi = cat(1, fRanges{2:end}); % e.g. delta/theta/alpha/beta/gamma, remove 2-Hz row if needed
 foi = fRanges{6}; % e.g. delta/theta/alpha/beta/gamma, remove 2-Hz row if needed
 

@@ -9,7 +9,7 @@
 %
 % Notes:
 %   - No local functions.
-%   - Figure 5C for monkey X is handled in Step8_7_F5.m.
+%   - Figure 5C for monkey X is handled in Step8_5_F5.m.
 
 ccc;
 

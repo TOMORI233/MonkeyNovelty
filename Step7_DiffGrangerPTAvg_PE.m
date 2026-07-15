@@ -1,7 +1,7 @@
 ccc;
 
 %% Locate daily ratio-combined stat files
-STATPATHs = dir("..\MAT Data\granger result stat\PE\single\**\7-10Freq Active\**\*.mat");
+STATPATHs = dir("..\MAT Data\granger result stat\PE\[150-250] gamma\single\**\7-10Freq Active\**\*.mat");
 STATPATHs = arrayfun(@(x) fullfile(x.folder, x.name), STATPATHs, "UniformOutput", false);
 STATPATHs = STATPATHs(:);
 
@@ -160,7 +160,7 @@ for mIndex = 1:numel(MONKEYs)
         end
 
         %% Save
-        res = resComb; %#ok<NASGU>
+        res = resComb;
         fprintf("Saving combined result: %s\n", savePath);
         save(savePath, "res", "-v7.3");
 
@@ -384,7 +384,14 @@ for iDay = 1:nDay
 end
 
 sz0 = resDays{1}.outSize;
-nPerm0 = resDays{1}.nperm;
+
+%% Make nPerm compatible across days
+% Different batches may have been computed with different nPerm values
+% such as 1000 in earlier runs and 500 in later runs.  For a valid
+% day-combined permutation null, all days must contribute the same number
+% of permutation samples.  Here we use the minimum available nPerm and
+% truncate larger permutation arrays to that value.
+nPermEach = nan(nDay, 1);
 
 for iDay = 1:nDay
     if ~isequal(resDays{iDay}.outSize, sz0)
@@ -392,11 +399,38 @@ for iDay = 1:nDay
             iDay, num2str(sz0), num2str(resDays{iDay}.outSize));
     end
 
-    if resDays{iDay}.nperm ~= nPerm0
-        error("nPerm mismatch at day %d. Expected %d, got %d.", ...
-            iDay, nPerm0, resDays{iDay}.nperm);
+    nPermEach(iDay) = resDays{iDay}.nperm;
+end
+
+nPermUse = min(nPermEach);
+
+if numel(unique(nPermEach)) > 1
+    warning( ...
+        "combineDaysRobust_:nPermMismatch", ...
+        "nPerm mismatch across days: [%s]. Using the minimum nPerm = %d and truncating larger permutation arrays.", ...
+        strjoin(string(nPermEach(:).'), ", "), ...
+        nPermUse ...
+    );
+end
+
+for iDay = 1:nDay
+    if nPermEach(iDay) > nPermUse
+        warning( ...
+            "combineDaysRobust_:nPermTruncated", ...
+            "Day %d (%s): dGC_perm truncated from %d to %d permutations.", ...
+            iDay, string(resDays{iDay}.day), nPermEach(iDay), nPermUse ...
+        );
+
+        resDays{iDay}.dGC_perm = resDays{iDay}.dGC_perm(:, :, :, 1:nPermUse);
+        resDays{iDay}.nperm = nPermUse;
+    elseif nPermEach(iDay) < nPermUse
+        % This should not happen because nPermUse is the minimum, but keep a
+        % defensive check so silent shape errors cannot creep in later.
+        error("Internal nPerm error at day %d. nPermEach < nPermUse.", iDay);
     end
 end
+
+nPerm = nPermUse;
 
 %% Weights
 if ischar(opts.weights) || isstring(opts.weights)
@@ -430,9 +464,9 @@ end
 dGC_obs_comb = reshape(dGC_obs_comb, sz0);
 
 %% Combine permutation null
-dGC_perm_comb = zeros([sz0, nPerm0], "like", resDays{1}.dGC_perm);
+dGC_perm_comb = zeros([sz0, nPerm], "like", resDays{1}.dGC_perm);
 
-for iperm = 1:nPerm0
+for iperm = 1:nPerm
 
     tmp = zeros(sz0, "like", resDays{1}.dGC_obs);
 
@@ -447,8 +481,8 @@ for iperm = 1:nPerm0
 end
 
 %% p values
-p_right = (1 + sum(dGC_perm_comb >= dGC_obs_comb, 4)) ./ (nPerm0 + 1);
-p_left  = (1 + sum(dGC_perm_comb <= dGC_obs_comb, 4)) ./ (nPerm0 + 1);
+p_right = (1 + sum(dGC_perm_comb >= dGC_obs_comb, 4)) ./ (nPerm + 1);
+p_left  = (1 + sum(dGC_perm_comb <= dGC_obs_comb, 4)) ./ (nPerm + 1);
 p_both  = min(1, 2 .* min(p_left, p_right));
 
 p_right = reshape(p_right, sz0);
@@ -469,7 +503,9 @@ end
 
 resComb.weights = w;
 resComb.nDay = nDay;
-resComb.nperm = nPerm0;
+resComb.nperm = nPerm;
+resComb.npermEachOriginal = nPermEach;
+resComb.npermWasTruncated = any(nPermEach ~= nPerm);
 resComb.outSize = sz0;
 
 %% Copy metadata

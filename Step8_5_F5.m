@@ -512,7 +512,11 @@ for cIndex = 1:numel(condInfo)
     mu.setPlotMode(gcf, "pdf", ...
         "Axes.XTickLabelRotationMode", "manual", ...
         "Axes.YTickLabelRotationMode", "manual");
-    mu.exportFigure2PDF(gcf, fullfile('..\Docs\Figures\pdf\single', condInfo(cIndex).file), 80, 30);
+    mu.exportFigure2PDF(gcf, ...
+        fullfile('..\Docs\Figures\pdf\single', condInfo(cIndex).file), ...
+        80, 30, ...
+        "expandMode", "keepratio-width", ...
+        "adjustPositionType", "Position");
 end
 
 %% Draw Figure 5B: STD, DEV, and theta-band differential topo for monkey X
@@ -525,7 +529,9 @@ end
 colormap(flipud(slanCM('RdYlBu')));
 mu.scaleAxes(axB1, "c", [5, 15] * 1e-3);
 mu.setPlotMode(gcf, "Axes.Visible", "off");
-mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 5B-1.pdf', 100, 20, "expandMode", "keepratio-height");
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 5B-1.pdf', ...
+    100, 20, ...
+    "expandMode", "keepratio-height");
 
 figure;
 for dIndex = 1:numel(dirNames)
@@ -536,7 +542,9 @@ end
 colormap(flipud(slanCM('RdYlBu')));
 mu.scaleAxes(axB2, "c", [5, 15] * 1e-3);
 mu.setPlotMode(gcf, "Axes.Visible", "off");
-mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 5B-2.pdf', 100, 20, "expandMode", "keepratio-height");
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 5B-2.pdf', ...
+    100, 20, ...
+    "expandMode", "keepratio-height");
 
 figure;
 for dIndex = 1:nDir
@@ -553,7 +561,9 @@ for dIndex = 1:nDir
 end
 colormap(flipud(slanCM('RdYlBu')));
 Fig5B.plot.diffTheta_cRange = mu.scaleAxes("c", "off", "symOpt", "max", "IgnoreInvisible", false);
-mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 5B-3.pdf', 100, 20, "expandMode", "keepratio-height");
+mu.exportFigure2PDF(gcf, '..\Docs\Figures\pdf\single\Figure 5B-3.pdf', ...
+    100, 20, ...
+    "expandMode", "keepratio-height");
 
 %% Draw Figure 5C: monkey X
 mIndexXX = find(monkeyIDs_unique == 2, 1);
@@ -585,7 +595,8 @@ cRange5C = ceil(cRange5C * 10) / 10;
 mu.scaleAxes("c", cRange5C);
 colormap(slanCM('YlOrRd'));
 mu.setPlotMode(gcf, "pdf", "Axes.Visible", "off");
-mu.exportFigure2PDF(F5C, '..\Docs\Figures\pdf\single\Figure 5C.pdf', 150, 75, "expandMode", "keepratio-height");
+mu.exportFigure2PDF(F5C, '..\Docs\Figures\pdf\single\Figure 5C.pdf', ...
+    150, 75, "expandMode", "keepratio-height");
 
 %% Save Figure 5 panel data
 D = struct();
