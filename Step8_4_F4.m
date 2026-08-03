@@ -93,23 +93,46 @@ for mIndex = 1:numel(monkeys)
     statAC = R.(MONKEY).AC.stat;
     statPFC = R.(MONKEY).PFC.stat;
 
-    maskAC = statAC.mask;
-    fAC = statAC.stat .* maskAC;
-    firstIdxAC = mu.rowfun(@(x) find(x > 0, 1), fAC, "UniformOutput", false);
-    firstIdxAC(cellfun(@isempty, firstIdxAC)) = {numel(t)};
-    firstIdxAC = cat(1, firstIdxAC{:});
-    [sigTimeIdxAC_sorted, chIdxAC_sorted] = sort(firstIdxAC, "ascend");
-    fmaxAC = max(statAC.stat(:, t >= windowStat(1) & t <= windowStat(2)), [], 2);
-    fMaskAC = t(firstIdxAC) < windowStat(2);
+    % Use one explicit 0-350 ms significance definition for both panels C
+    % and D. A channel is included when stat.mask contains at least one
+    % significant sample in this window. Its first significant time is
+    % searched only within the same window; non-significant channels retain
+    % NaN instead of being assigned the final sample in the epoch.
+    tIdxStat = t >= windowStat(1) & t <= windowStat(2);
+    tSampleIdxStat = find(tIdxStat);
 
-    maskPFC = statPFC.mask;
+    maskAC = logical(statAC.mask);
+    fAC = statAC.stat .* maskAC;
+    maskACStat = maskAC(:, tIdxStat);
+    fMaskAC = any(maskACStat, 2);
+    firstIdxAC = nan(size(maskAC, 1), 1);
+    firstSigTimeAC_ms = nan(size(maskAC, 1), 1);
+    for chIndex = 1:size(maskAC, 1)
+        firstIdxInWindow = find(maskACStat(chIndex, :), 1, "first");
+        if ~isempty(firstIdxInWindow)
+            firstIdxAC(chIndex) = tSampleIdxStat(firstIdxInWindow);
+            firstSigTimeAC_ms(chIndex) = t(firstIdxAC(chIndex));
+        end
+    end
+    fmaxAC = max(statAC.stat(:, tIdxStat), [], 2);
+
+    maskPFC = logical(statPFC.mask);
     fPFC = statPFC.stat .* maskPFC;
-    firstIdxPFC = mu.rowfun(@(x) find(x > 0, 1), fPFC, "UniformOutput", false);
-    firstIdxPFC(cellfun(@isempty, firstIdxPFC)) = {numel(t)};
-    firstIdxPFC = cat(1, firstIdxPFC{:});
-    [sigTimeIdxPFC_sorted, chIdxPFC_sorted] = sort(firstIdxPFC, "ascend");
-    fmaxPFC = max(statPFC.stat(:, t >= windowStat(1) & t <= windowStat(2)), [], 2);
-    fMaskPFC = t(firstIdxPFC) < windowStat(2);
+    maskPFCStat = maskPFC(:, tIdxStat);
+    fMaskPFC = any(maskPFCStat, 2);
+    firstIdxPFC = nan(size(maskPFC, 1), 1);
+    firstSigTimePFC_ms = nan(size(maskPFC, 1), 1);
+    for chIndex = 1:size(maskPFC, 1)
+        firstIdxInWindow = find(maskPFCStat(chIndex, :), 1, "first");
+        if ~isempty(firstIdxInWindow)
+            firstIdxPFC(chIndex) = tSampleIdxStat(firstIdxInWindow);
+            firstSigTimePFC_ms(chIndex) = t(firstIdxPFC(chIndex));
+        end
+    end
+    fmaxPFC = max(statPFC.stat(:, tIdxStat), [], 2);
+
+    [firstSigTimeAC_sorted, chIdxAC_sorted] = sort(firstSigTimeAC_ms, "ascend");
+    [firstSigTimePFC_sorted, chIdxPFC_sorted] = sort(firstSigTimePFC_ms, "ascend");
 
     R.(MONKEY).summary.t = t;
     R.(MONKEY).summary.chs2AvgAC = chs2AvgAC(:);
@@ -118,10 +141,10 @@ for mIndex = 1:numel(monkeys)
     R.(MONKEY).summary.fPFC = fPFC;
     R.(MONKEY).summary.firstIdxAC = firstIdxAC;
     R.(MONKEY).summary.firstIdxPFC = firstIdxPFC;
-    R.(MONKEY).summary.firstSigTimeAC_ms = t(firstIdxAC)';
-    R.(MONKEY).summary.firstSigTimePFC_ms = t(firstIdxPFC)';
-    R.(MONKEY).summary.sigTimeIdxAC_sorted = sigTimeIdxAC_sorted;
-    R.(MONKEY).summary.sigTimeIdxPFC_sorted = sigTimeIdxPFC_sorted;
+    R.(MONKEY).summary.firstSigTimeAC_ms = firstSigTimeAC_ms;
+    R.(MONKEY).summary.firstSigTimePFC_ms = firstSigTimePFC_ms;
+    R.(MONKEY).summary.firstSigTimeAC_sorted_ms = firstSigTimeAC_sorted;
+    R.(MONKEY).summary.firstSigTimePFC_sorted_ms = firstSigTimePFC_sorted;
     R.(MONKEY).summary.chIdxAC_sorted = chIdxAC_sorted;
     R.(MONKEY).summary.chIdxPFC_sorted = chIdxPFC_sorted;
     R.(MONKEY).summary.fmaxAC = fmaxAC;
@@ -222,14 +245,17 @@ for mIndex = 1:numel(monkeys)
     chs2AvgPFC = R.(MONKEY).summary.chs2AvgPFC;
     firstSigTimeAC = R.(MONKEY).summary.firstSigTimeAC_ms;
     firstSigTimePFC = R.(MONKEY).summary.firstSigTimePFC_ms;
-    fAC = R.(MONKEY).summary.fAC;
-    fPFC = R.(MONKEY).summary.fPFC;
+    fmaxAC = R.(MONKEY).summary.fmaxAC;
+    fmaxPFC = R.(MONKEY).summary.fmaxPFC;
+    fMaskAC = R.(MONKEY).summary.fMaskAC;
+    fMaskPFC = R.(MONKEY).summary.fMaskPFC;
 
     Fig = figure;
 
     % Figure 4C
     mu.subplot(2, 1, 1, [0.6, 0.8]);
     X_sigtime = {firstSigTimeAC(chs2AvgAC); firstSigTimePFC(chs2AvgPFC)};
+    X_sigtime = cellfun(@(x) x(isfinite(x)), X_sigtime, "UniformOutput", false);
     mu.histogram(X_sigtime, ...
         "BinWidth", 50, ...
         "FaceColor", {[0.53 0.16 0.55], [0.3 0.72 0.28]}, ...
@@ -256,8 +282,7 @@ for mIndex = 1:numel(monkeys)
     ylabel("Channel count");
 
     [p_sigtime, stats_sigtime, effectSize_sigtime] = mu.ranksum( ...
-        X_sigtime{1}(X_sigtime{1} <= windowStat(2)), ...
-        X_sigtime{2}(X_sigtime{2} <= windowStat(2)));
+        X_sigtime{1}, X_sigtime{2});
 
     fprintf("AC vs. PFC of Monkey %s: \n", MONKEY);
     fprintf("First significant time: Z=%.2f, p=%.2g, r=%.2f\n", ...
@@ -265,9 +290,9 @@ for mIndex = 1:numel(monkeys)
 
     % Figure 4D
     mu.subplot(2, 1, 2, [0.6, 0.8]);
-    tIdx = t >= windowStat(1) & t <= windowStat(2);
-    X_fmax = {max(fAC(chs2AvgAC, tIdx), [], 2); max(fPFC(chs2AvgPFC, tIdx), [], 2)};
-    X_fmax = cellfun(@(x) x(x > 0), X_fmax, "UniformOutput", false);
+    sigChAC = chs2AvgAC(fMaskAC(chs2AvgAC));
+    sigChPFC = chs2AvgPFC(fMaskPFC(chs2AvgPFC));
+    X_fmax = {fmaxAC(sigChAC); fmaxPFC(sigChPFC)};
 
     mu.histogram(X_fmax, ...
         "FaceColor", {[0.53 0.16 0.55], [0.3 0.72 0.28]}, ...
@@ -364,14 +389,55 @@ D.meta.condition = "Active";
 D.meta.createdAt = createdAt;
 D.meta.sourceScript = sourceScript;
 D.statWindow_ms = windowStat;
+D.significanceDefinition = "A channel is significant when stat.mask contains at least one significant sample from 0 to 350 ms, inclusive.";
+D.table = table();
 for mIndex = 1:numel(monkeys)
     MONKEY = char(monkeys(mIndex));
     monkeyLabel = strrep(MONKEY, "XX", "X");
     monkeyLabel = strrep(monkeyLabel, "CC", "C");
-    D.(sprintf("monkey%s", monkeyLabel)).AC.channel = R.(MONKEY).summary.chs2AvgAC(:);
-    D.(sprintf("monkey%s", monkeyLabel)).AC.firstSignificantTime_ms = R.(MONKEY).summary.firstSigTimeAC_ms(R.(MONKEY).summary.chs2AvgAC);
-    D.(sprintf("monkey%s", monkeyLabel)).PFC.channel = R.(MONKEY).summary.chs2AvgPFC(:);
-    D.(sprintf("monkey%s", monkeyLabel)).PFC.firstSignificantTime_ms = R.(MONKEY).summary.firstSigTimePFC_ms(R.(MONKEY).summary.chs2AvgPFC);
+    fieldMonkey = sprintf("monkey%s", monkeyLabel);
+
+    channelsAC = R.(MONKEY).summary.chs2AvgAC(:);
+    channelsPFC = R.(MONKEY).summary.chs2AvgPFC(:);
+    isSignificantAC = R.(MONKEY).summary.fMaskAC(channelsAC);
+    isSignificantPFC = R.(MONKEY).summary.fMaskPFC(channelsPFC);
+    firstTimeAC = R.(MONKEY).summary.firstSigTimeAC_ms(channelsAC);
+    firstTimePFC = R.(MONKEY).summary.firstSigTimePFC_ms(channelsPFC);
+
+    tableAC = table( ...
+        repmat(string(monkeyLabel), numel(channelsAC), 1), ...
+        repmat("AC", numel(channelsAC), 1), ...
+        channelsAC, ...
+        isSignificantAC, ...
+        firstTimeAC, ...
+        isSignificantAC, ...
+        'VariableNames', ...
+        {'monkey', 'area', 'channel', 'isSignificantWithinWindow', ...
+         'firstSignificantTime_ms', 'includedInPanel'} ...
+    );
+    tablePFC = table( ...
+        repmat(string(monkeyLabel), numel(channelsPFC), 1), ...
+        repmat("PFC", numel(channelsPFC), 1), ...
+        channelsPFC, ...
+        isSignificantPFC, ...
+        firstTimePFC, ...
+        isSignificantPFC, ...
+        'VariableNames', ...
+        {'monkey', 'area', 'channel', 'isSignificantWithinWindow', ...
+         'firstSignificantTime_ms', 'includedInPanel'} ...
+    );
+
+    if mIndex == 1
+        D.table = [tableAC; tablePFC];
+    else
+        D.table = [D.table; tableAC; tablePFC];
+    end
+    D.(fieldMonkey).AC.channel = channelsAC;
+    D.(fieldMonkey).AC.isSignificantWithinWindow = isSignificantAC;
+    D.(fieldMonkey).AC.firstSignificantTime_ms = firstTimeAC;
+    D.(fieldMonkey).PFC.channel = channelsPFC;
+    D.(fieldMonkey).PFC.isSignificantWithinWindow = isSignificantPFC;
+    D.(fieldMonkey).PFC.firstSignificantTime_ms = firstTimePFC;
     D.(sprintf("monkey%s", monkeyLabel)).statistics.p = R.(MONKEY).summary.fig4C.p;
     D.(sprintf("monkey%s", monkeyLabel)).statistics.stats = R.(MONKEY).summary.fig4C.stats;
     D.(sprintf("monkey%s", monkeyLabel)).statistics.effectSize = R.(MONKEY).summary.fig4C.effectSize;
@@ -389,20 +455,55 @@ D.meta.condition = "Active";
 D.meta.createdAt = createdAt;
 D.meta.sourceScript = sourceScript;
 D.statWindow_ms = windowStat;
+D.significanceDefinition = "The same channels marked significant within 0-350 ms for Figure 4C are included; maximum F is calculated from the unmasked stat.stat values in that window.";
+D.table = table();
 for mIndex = 1:numel(monkeys)
     MONKEY = char(monkeys(mIndex));
     monkeyLabel = strrep(MONKEY, "XX", "X");
     monkeyLabel = strrep(monkeyLabel, "CC", "C");
-    t = R.(MONKEY).summary.t;
-    tIdx = t >= windowStat(1) & t <= windowStat(2);
+    fieldMonkey = sprintf("monkey%s", monkeyLabel);
 
-    maxF_AC_all = max(R.(MONKEY).summary.fAC(R.(MONKEY).summary.chs2AvgAC, tIdx), [], 2);
-    maxF_PFC_all = max(R.(MONKEY).summary.fPFC(R.(MONKEY).summary.chs2AvgPFC, tIdx), [], 2);
+    channelsAC = R.(MONKEY).summary.chs2AvgAC(:);
+    channelsPFC = R.(MONKEY).summary.chs2AvgPFC(:);
+    isSignificantAC = R.(MONKEY).summary.fMaskAC(channelsAC);
+    isSignificantPFC = R.(MONKEY).summary.fMaskPFC(channelsPFC);
+    maxF_AC_all = R.(MONKEY).summary.fmaxAC(channelsAC);
+    maxF_PFC_all = R.(MONKEY).summary.fmaxPFC(channelsPFC);
 
-    D.(sprintf("monkey%s", monkeyLabel)).AC.channel = R.(MONKEY).summary.chs2AvgAC(maxF_AC_all > 0);
-    D.(sprintf("monkey%s", monkeyLabel)).AC.maximumFValue = maxF_AC_all(maxF_AC_all > 0);
-    D.(sprintf("monkey%s", monkeyLabel)).PFC.channel = R.(MONKEY).summary.chs2AvgPFC(maxF_PFC_all > 0);
-    D.(sprintf("monkey%s", monkeyLabel)).PFC.maximumFValue = maxF_PFC_all(maxF_PFC_all > 0);
+    tableAC = table( ...
+        repmat(string(monkeyLabel), numel(channelsAC), 1), ...
+        repmat("AC", numel(channelsAC), 1), ...
+        channelsAC, ...
+        isSignificantAC, ...
+        maxF_AC_all, ...
+        isSignificantAC, ...
+        'VariableNames', ...
+        {'monkey', 'area', 'channel', 'isSignificantWithinWindow', ...
+         'maximumFValue', 'includedInPanel'} ...
+    );
+    tablePFC = table( ...
+        repmat(string(monkeyLabel), numel(channelsPFC), 1), ...
+        repmat("PFC", numel(channelsPFC), 1), ...
+        channelsPFC, ...
+        isSignificantPFC, ...
+        maxF_PFC_all, ...
+        isSignificantPFC, ...
+        'VariableNames', ...
+        {'monkey', 'area', 'channel', 'isSignificantWithinWindow', ...
+         'maximumFValue', 'includedInPanel'} ...
+    );
+
+    if mIndex == 1
+        D.table = [tableAC; tablePFC];
+    else
+        D.table = [D.table; tableAC; tablePFC];
+    end
+    D.(fieldMonkey).AC.channel = channelsAC;
+    D.(fieldMonkey).AC.isSignificantWithinWindow = isSignificantAC;
+    D.(fieldMonkey).AC.maximumFValue = maxF_AC_all;
+    D.(fieldMonkey).PFC.channel = channelsPFC;
+    D.(fieldMonkey).PFC.isSignificantWithinWindow = isSignificantPFC;
+    D.(fieldMonkey).PFC.maximumFValue = maxF_PFC_all;
     D.(sprintf("monkey%s", monkeyLabel)).statistics.p = R.(MONKEY).summary.fig4D.p;
     D.(sprintf("monkey%s", monkeyLabel)).statistics.stats = R.(MONKEY).summary.fig4D.stats;
     D.(sprintf("monkey%s", monkeyLabel)).statistics.effectSize = R.(MONKEY).summary.fig4D.effectSize;
