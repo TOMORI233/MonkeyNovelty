@@ -64,6 +64,7 @@ D.meta.note = "Minimal panel-level data required to reproduce Figure 1C.";
 D.data.targetStandardRatio = dRatio(:);
 D.data.pushRatio = ratio(:);
 D.data.xPosition = (1:numel(ratio))';
+D.data.trialAll = trialAll;
 
 D.table = table( ...
     D.data.xPosition, ...
