@@ -2,7 +2,7 @@
 
 MATLAB analysis and figure-generation code for the study:
 
-**Behaviorally gated hierarchical predictive coding in macaque auditory–prefrontal circuits**
+**Behavioral engagement and stimulus regularities coordinate auditory-prefrontal network activity**
 
 This repository contains the analysis pipeline used to preprocess macaque ECoG recordings, compute time-frequency responses and Granger-causality-based interactions, perform statistical analyses, and generate the main and supplementary figures for the manuscript.
 
